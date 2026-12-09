@@ -45,7 +45,14 @@ must understand every step.
 2. Add any new decisions to `docs/03_decisions_log.md`.
 3. Tick completed items in `docs/01_requirements.md`.
 4. Add the phase's findings to the matching section of `docs/05_final_report.md`.
-5. Suggest a git commit message for the work done.
+5. Handle git (see "Git (agent responsibility)" below).
+
+## Git (agent responsibility)
+- At the end of every completed phase or session, after updating the docs:
+  1. Run `git status` and show me what changed.
+  2. `git add .`
+  3. `git commit -m "<clear message, e.g. Phase 1: problem and data understanding>"`
+  4. `git push`
 
 ## Conventions
 - Notebooks: `notebooks/NN_name.ipynb`, run top to bottom without errors.

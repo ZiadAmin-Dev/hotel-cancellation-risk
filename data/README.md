@@ -17,8 +17,9 @@ This project does not download data automatically.
 5. Do **not** rename or modify the raw file.
 
 ## License / terms
-- **License note:** Check the license and usage terms on the Kaggle page and record the exact license here in Phase 1.
-- Also cite the original paper in the report when using the dataset.
+- **Kaggle license (confirmed 2026-03-11):** CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (confirmed on the Kaggle dataset page).
+- **Original source/paper:** Antonio, Nuno; Almeida, Ana; Nunes, Luis (2019). *Hotel booking demand datasets*. Data in Brief, 22, 41-49. https://doi.org/10.1016/j.dib.2018.11.126
+- Cite both the Kaggle dataset and the original paper in the report.
 
 ## Data handling rules
 - `data/raw/` is **never modified**.

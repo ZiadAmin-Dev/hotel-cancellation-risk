@@ -13,15 +13,15 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - Phase 08 (Application & Deployment / Streamlit) → `app/streamlit_app.py` (+ supporting `src/` and `models/` artifacts)
 
 ## Phase 01 — Problem Definition & Data Understanding
-- [ ] State the real-world problem, intended users and why ML is useful.
-- [ ] Define objectives, expected output and measurable success criteria.
-- [ ] Describe dataset source, collection method, license and limitations.
-- [ ] Load the data, inspect random records, report shape and data types.
-- [ ] Review column names, statistics and unique-value counts.
-- [ ] Identify the task type; define the target and meaningful input features.
-- [ ] Inspect target balance and class frequencies.
-- [ ] Flag IDs, personal identifiers and potential target leakage.
-- [ ] Explain who benefits and how the application will be used.
+- [x] State the real-world problem, intended users and why ML is useful.
+- [x] Define objectives, expected output and measurable success criteria.
+- [x] Describe dataset source, collection method, license and limitations.
+- [x] Load the data, inspect random records, report shape and data types.
+- [x] Review column names, statistics and unique-value counts.
+- [x] Identify the task type; define the target and meaningful input features.
+- [x] Inspect target balance and class frequencies.
+- [x] Flag IDs, personal identifiers and potential target leakage.
+- [x] Explain who benefits and how the application will be used.
 
 ## Phase 02 — Data Cleaning
 - [ ] Find missing values; justify imputation, retention or removal.
