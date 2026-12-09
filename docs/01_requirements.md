@@ -38,13 +38,13 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] **D. Insights:** at least 3 evidence-based findings. Explain what each important figure shows, and relate findings to feature design and risks.
 
 ## Phase 04 — Data Preprocessing
-- [ ] Define X and y.
-- [ ] Create an appropriate train/test split (stratified; consider time-awareness, see section 6).
-- [ ] Fit imputation, encoding, scaling and other learned transforms **on training data only** (use a scikit-learn Pipeline + ColumnTransformer).
-- [ ] Create useful new features if justified (e.g., total_nights, total_guests, has_children, arrival weekday/season, is_room_upgrade_requested...). Only booking-time info is allowed.
-- [ ] Record which features were created, modified or removed, and why.
-- [ ] Compare validation results with and without new features where feasible.
-- [ ] Address class imbalance only if needed, without leaking into validation data.
+- [x] Define X and y.
+- [x] Create an appropriate train/test split (stratified; consider time-awareness, see section 6).
+- [x] Fit imputation, encoding, scaling and other learned transforms **on training data only** (use a scikit-learn Pipeline + ColumnTransformer).
+- [x] Create useful new features if justified (e.g., total_nights, total_guests, has_children, arrival weekday/season, is_room_upgrade_requested...). Only booking-time info is allowed.
+- [x] Record which features were created, modified or removed, and why.
+- [x] Compare validation results with and without new features where feasible.
+- [x] Address class imbalance only if needed, without leaking into validation data.
 
 ## Phase 05 — Build & Train Models
 - [ ] Research and justify **three meaningfully different algorithms**. Planned: Logistic Regression, Random Forest, XGBoost (plus DummyClassifier as a trivial reference).

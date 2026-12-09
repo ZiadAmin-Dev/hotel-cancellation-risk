@@ -32,7 +32,8 @@ A university ML project that predicts hotel booking cancellation risk (`is_cance
 - Phase 1 complete: `notebooks/01_problem_and_data_understanding.ipynb`
 - Phase 2 complete: `notebooks/02_data_cleaning.ipynb` (cleaned output: `data/processed/hotel_bookings_clean.csv`)
 - Phase 3 complete: `notebooks/03_eda.ipynb`
-- Next: Phase 4 preprocessing & feature engineering (not started)
+- Phase 4 complete: `notebooks/04_preprocessing_and_features.ipynb` (final feature set V7, 24 features; `src/features.py`, `src/pipeline.py`)
+- Next: Phase 5 model building & training (not started)
 
 See `docs/04_progress.md` for the detailed handoff.
 

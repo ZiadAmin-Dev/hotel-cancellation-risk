@@ -80,7 +80,39 @@
 **D. Key insights for Phase 4.** (1) Lead time is a primary risk signal. (2) Non Refund is a dataset-specific/quasi-process artifact; keep as feature but avoid causal interpretation. (3) Engagement/history flags are strong actionable signals. (4) Time shift exists; keep time-based evaluation check.
 
 ## 5. Preprocessing & Feature Engineering
-_To be completed in Phase 4._
+**Source:** `notebooks/04_preprocessing_and_features.ipynb` (executed top to bottom). Reusable code: `src/features.py`, `src/pipeline.py`. Figures: `reports/figures/04_*.png`.
+
+**X and y.** Target `is_canceled`; 26 booking-time features (18 numeric, 8 categorical) defined in `src/features.py`. The five forbidden columns still present in the cleaned file (`reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `country`) are excluded, and the exclusion is enforced by an assertion (`assert_no_forbidden`), not just by convention. Classes: 75,010 not canceled (62.92%) / 44,198 canceled (37.08%).
+
+**Split.** Stratified 80/20 random split with `RANDOM_STATE=42`: 95,366 train / 23,842 test, both 37.08% canceled, disjoint and exhaustive. The row indices are saved to `data/processed/split_indices.csv` so every later phase reuses the identical split (Decision #30). All fitting in this phase happens inside 5-fold `StratifiedKFold` on the training rows; the test set is never scored.
+
+**Preprocessing pipeline.** Numeric: median imputation (defensive only - the cleaned features have no missing values), followed by `StandardScaler` **only** in the Logistic Regression pipeline. Categorical: most-frequent imputation, then `OneHotEncoder(handle_unknown="ignore", min_frequency=0.001)`. Everything lives in a `ColumnTransformer` inside a `Pipeline`, so the same object is fitted on each CV training fold and later reused unchanged by the app (Decisions #4, #31). The 0.1% merge threshold affects only three unusable levels (`market_segment=Undefined` 2 rows, `distribution_channel=Undefined` 5, `reserved_room_type=L` 6) and keeps informative small levels such as `deposit_type=Refundable` (162 rows). An unseen-category probe returns all-zero dummies instead of an error. The 24 final features expand to 65 model columns.
+
+**Engineered features.** Five deterministic features were created and verified row by row against their definitions: `has_previous_cancellation` (`previous_cancellations > 0`), `arrival_weekday` (parsed from the arrival date), `has_children`, `total_nights` and `total_guests`. The raw-column evidence motivating them: cancellation rate is 91.68% for guests with a previous cancellation vs 33.94% without (the raw count is not monotone: 1 -> 94.44%, 2 -> 33.33%, 3+ -> 59.94% on only 114 and 317 rows), and it rises from 32.31% on Sunday to 41.22% on Thursday. `has_children` was expected to be weak (34.92% with children vs 37.26% without). `is_weekend_arrival` was rejected before implementation (37.34% vs 36.35%).
+
+**Ablation (5-fold CV F1 for the canceled class, identical folds, training rows only).**
+
+| Variant | Features | LR F1 | RF F1 | RF ROC-AUC | RF PR-AUC |
+|---|---|---|---|---|---|
+| V0 base only | 26 | 0.6978 | 0.8013 | 0.9254 | 0.9047 |
+| V1 + `has_previous_cancellation`, `arrival_weekday` | 28 | 0.6998 | 0.8013 | 0.9256 | 0.9052 |
+| V2 V1 + `has_children` | 29 | 0.6994 | 0.8008 | 0.9252 | 0.9049 |
+| V3 V1 with totals swapped for components | 25 | 0.6994 | **0.8025** | 0.9259 | 0.9057 |
+| V4 V1 - `distribution_channel` | 27 | 0.6993 | 0.8022 | 0.9258 | 0.9055 |
+| V5 V1 - date fields | 25 | **0.7003** | 0.7936 | 0.9213 | 0.8996 |
+| V6 V3 - date fields | 22 | 0.6997 | 0.7962 | 0.9223 | 0.9006 |
+| **V7 V3 - `distribution_channel`** | **24** | 0.6990 | 0.8021 | **0.9264** | **0.9063** |
+| V8 V6 - `distribution_channel` | 21 | 0.6993 | 0.7951 | 0.9218 | 0.9000 |
+
+Fold-to-fold standard deviation is 0.0022-0.0036 for every cell. Findings: (1) Logistic Regression is flat across all nine variants (0.6978-0.7003), so the engineered features are neutral for a linear model; (2) Random Forest improves when the night/guest components are replaced by `total_nights`/`total_guests` (+0.12 pp) and loses 0.5-0.8 pp whenever the arrival date fields are removed, so those bytes of calendar information are genuinely used; (3) `has_children` is rejected (0.8008); (4) `distribution_channel` is redundant with `market_segment` and can be dropped at no measurable cost; (5) Random Forest beats Logistic Regression by ~10 pp with the same features, which sets the Phase 5 expectation.
+
+**Final feature set (approved 2026-12-09, Decision #34): V7, 24 features.** 16 numeric: `lead_time`, `arrival_date_year`, `arrival_date_week_number`, `arrival_date_day_of_month`, `is_repeated_guest`, `previous_cancellations`, `previous_bookings_not_canceled`, `days_in_waiting_list`, `adr`, `required_car_parking_spaces`, `total_of_special_requests`, `has_agent`, `has_company`, `has_previous_cancellation`, `total_nights`, `total_guests`. 8 categorical: `hotel`, `arrival_date_month`, `meal`, `market_segment`, `reserved_room_type`, `deposit_type`, `customer_type`, `arrival_weekday`. Removed vs the base 26: `stays_in_weekend_nights`, `stays_in_week_nights`, `adults`, `children`, `babies` (replaced by the two totals, which also removes an exact linear dependency) and `distribution_channel`. Chosen over V3 (0.8025 RF F1) because the 0.04 pp gap is far inside the 0.22 pp fold noise while V7 leads on ROC-AUC, PR-AUC and simplicity.
+
+**Duplicate overlap (Decision #35).** 8,505 of 23,842 test rows (35.67%) are exact duplicates of a training row on all model features plus the target. This is a property of the dataset, not of the split, and the split was deliberately left unchanged; Phase 6 must report its scores alongside this caveat and run the deduplicated-test sanity check agreed in Decision #18.
+
+**Side checks.** Capping ADR at the training-set 99th percentile (252.0) changed Logistic Regression F1 from 0.6990 to 0.6994 with unchanged ROC-AUC/PR-AUC, so ADR stays raw (Decision #32). `class_weight='balanced'` raised F1 from 0.6990 to 0.7139 while ROC-AUC stayed at 0.8513 and PR-AUC slipped from 0.8287 to 0.8283 - it moves the decision threshold rather than improving the ranking, so the imbalance question is carried into Phase 5 tuning and the Phase 7 threshold decision (Decision #33). No resampling is used anywhere.
+
+**Known limitations carried forward.** `arrival_date_year` is retained because it improves CV F1, but it is not a genuine user input for the app (the model was trained on 2015-2017 arrivals). 645 zero-night bookings and 223 bookings with `adults == 0` remain in the data as documented Phase 2 limitations, and the ~36% train/test duplicate overlap will make Phase 6 test metrics optimistic.
 
 ## 6. Models (baseline vs tuned comparison table)
 _To be completed in Phase 5._
