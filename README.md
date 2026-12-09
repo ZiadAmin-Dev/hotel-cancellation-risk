@@ -6,7 +6,7 @@ A university ML project that predicts hotel booking cancellation risk (`is_cance
 - **Task:** Supervised binary classification (tabular data)
 - **Goal:** Estimate cancellation risk at booking time so staff can take preventive actions
 - **Important:** This is a decision-support prototype, not an automated decision system
-- **Main docs (source of truth):** `docs/04_progress.md` (status/handoff), `docs/03_decisions_log.md` (decisions), `docs/01_requirements.md` (checklist), `docs/02_data_dictionary.md` (feature rules)
+- **Main docs (source of truth):** `docs/04_progress.md` (status/handoff), `docs/03_decisions_log.md` (decisions), `docs/01_requirements.md` (checklist), `docs/02_data_dictionary.md` (feature rules), `docs/06_phase_guide.md` (all-phases description/map)
 
 ## Folder structure (purpose)
 - `AGENTS.md` — Rules for AI agents/humans working in this repo (read first)
