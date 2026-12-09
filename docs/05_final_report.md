@@ -41,7 +41,23 @@
 **Limitations.** Two hotels in Portugal only (arrivals 2015–2017); no booking ID; duplicates ambiguous; timing semantics for some fields rely on documentation/assumptions; potential time shift across years/months; results may not generalize to other properties/markets.
 
 ## 3. Data Cleaning
-_To be completed in Phase 2._
+**Source:** `notebooks/02_data_cleaning.ipynb` (executed). Raw file unchanged: `data/raw/hotel_bookings.csv`. Cleaned output: `data/processed/hotel_bookings_clean.csv`.
+
+**Before (evidence).** Raw shape 119,390 rows × 32 cols. Missingness: `company` 112,593 (94.31%), `agent` 16,340 (13.69%), `country` 488 (0.41%), `children` 4 (0.00%). Quality issues: 31,994 exact duplicate rows (26.80%), 180 zero-guest rows, 1 negative `adr` (-6.38), 1 extreme `adr` = 5400, 1,169 `meal == Undefined` (plus 10,650 `SC`).
+
+**ADR outlier evidence (Decision #22).** Top ADR values: 5400, 510, 508, 451.5, 450, 437, 426.25, 402, 397.38, 392. The gap between 5400 and the next highest (510) is 4890 — an isolated jump. Negative ADR is a clear invalid value. Both rows were removed as fixed, evidence-based invalid-value rules (no data-driven cap/leakage).
+
+**Actions (Decisions #20–#25).**
+- Dropped 180 zero-guest rows (`adults+children+babies==0`).
+- Dropped 1 row with negative ADR (-6.38).
+- Dropped 1 row with ADR=5400 (isolated data-entry error); kept other high ADR values (no capping). Train-only capping can be reconsidered in Phase 4 if Logistic Regression is sensitive.
+- Filled 4 missing `children` values with 0 and cast to integer.
+- Standardized `meal` `Undefined` -> `SC`.
+- Created `has_agent` / `has_company` flags from missingness, then dropped raw `agent`/`company` ID columns.
+
+**Duplicates (Decision #18).** Exact duplicates were reported, not removed (no booking ID). Cleaned data still contains 31,997 exact duplicate rows (26.84%). A deduplicated-test sanity check is planned in Phase 6.
+
+**After (evidence).** Cleaned shape 119,208 rows × 32 cols. No missing `children`/`agent`/`company` flags; only `country` remains missing (488, 0.41%) and stays excluded by default (Decision #16). `meal` has no `Undefined` (SC = 11,718). No zero-guest rows, no negative ADR, no ADR=5400; max ADR is now 510. Target balance remains stable: 75,010 not canceled (62.92%), 44,198 canceled (37.08%).
 
 ## 4. EDA Findings
 _To be completed in Phase 3._

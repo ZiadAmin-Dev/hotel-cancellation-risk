@@ -24,12 +24,12 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Explain who benefits and how the application will be used.
 
 ## Phase 02 — Data Cleaning
-- [ ] Find missing values; justify imputation, retention or removal.
-- [ ] Detect duplicates; drop only genuinely duplicated records.
-- [ ] Correct invalid values, inconsistent types or misleading labels.
-- [ ] Detect outliers with IQR, Z-scores or visualizations.
-- [ ] Justify keeping, capping, transforming or removing outliers.
-- [ ] Show before/after data-quality evidence and cleaning choices.
+- [x] Find missing values; justify imputation, retention or removal.
+- [x] Detect duplicates; drop only genuinely duplicated records.
+- [x] Correct invalid values, inconsistent types or misleading labels.
+- [x] Detect outliers with IQR, Z-scores or visualizations.
+- [x] Justify keeping, capping, transforming or removing outliers.
+- [x] Show before/after data-quality evidence and cleaning choices.
 
 ## Phase 03 — Exploratory Data Analysis (EDA)
 - [ ] **A. Univariate:** histograms/density plots for numeric features, boxplots, count plots for key categoricals. Optional: skewness, kurtosis, transformations.
