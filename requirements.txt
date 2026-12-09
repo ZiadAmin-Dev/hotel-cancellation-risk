@@ -1,0 +1,12 @@
+# TODO: Pin package versions after the environment is created and tested.
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+xgboost
+shap
+statsmodels
+joblib
+streamlit
+jupyter
