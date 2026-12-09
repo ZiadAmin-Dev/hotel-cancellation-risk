@@ -4,7 +4,8 @@
 - **Name:** Hotel Booking Demand
 - **Kaggle source:** https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand
 - **Original paper:** Antonio, Nuno; Almeida, Ana; Nunes, Luis (2019). *Hotel booking demand datasets*. Data in Brief.
-- **Expected file:** `hotel_bookings.csv` (tabular CSV, ~119,390 rows x 32 columns; verify in Phase 1)
+- **Raw file:** `hotel_bookings.csv` (confirmed in Phase 1: 119,390 rows x 32 columns)
+- **Cleaned file (Phase 2 output):** `data/processed/hotel_bookings_clean.csv` (119,208 rows x 32 columns; raw file unchanged). This file is generated locally and ignored by git; rerun `notebooks/02_data_cleaning.ipynb` to recreate it.
 - **Project use:** Predict `is_canceled` using booking-time features only (see `docs/02_data_dictionary.md`).
 
 ## Manual download steps (required)

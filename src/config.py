@@ -18,9 +18,9 @@ FORBIDDEN_COLUMNS = [
     "reservation_status_date",
     "assigned_room_type",
     "booking_changes",   # post-booking: accumulates between booking and arrival/cancellation
-    "country",           # excluded by default (possible check-in leakage + high cardinality); revisit with Phase 3 evidence
-    "agent",             # raw ID (high cardinality/missing); replace with has_agent flag in Phase 2/4
-    "company",           # raw ID (mostly missing/high cardinality); replace with has_company flag in Phase 2/4
+    "country",           # excluded by default (possible check-in leakage + high cardinality); Phase 3 investigated, still excluded
+    "agent",             # raw ID (high cardinality/missing); replaced by has_agent in Phase 2 and dropped from cleaned data
+    "company",           # raw ID (mostly missing/high cardinality); replaced by has_company in Phase 2 and dropped from cleaned data
 ]
 
 # DECIDE columns resolved in Setup (see docs/03_decisions_log.md)

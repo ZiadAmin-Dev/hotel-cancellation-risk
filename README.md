@@ -6,6 +6,7 @@ A university ML project that predicts hotel booking cancellation risk (`is_cance
 - **Task:** Supervised binary classification (tabular data)
 - **Goal:** Estimate cancellation risk at booking time so staff can take preventive actions
 - **Important:** This is a decision-support prototype, not an automated decision system
+- **Main docs (source of truth):** `docs/04_progress.md` (status/handoff), `docs/03_decisions_log.md` (decisions), `docs/01_requirements.md` (checklist), `docs/02_data_dictionary.md` (feature rules)
 
 ## Folder structure (purpose)
 - `AGENTS.md` — Rules for AI agents/humans working in this repo (read first)
@@ -27,17 +28,26 @@ A university ML project that predicts hotel booking cancellation risk (`is_cance
    - See `data/README.md`
    - Place `hotel_bookings.csv` in `data/raw/`
 
-## Run notebooks (in order)
-Notebooks are created one per phase (none created yet during setup).
+## Current status
+- Phase 1 complete: `notebooks/01_problem_and_data_understanding.ipynb`
+- Phase 2 complete: `notebooks/02_data_cleaning.ipynb` (cleaned output: `data/processed/hotel_bookings_clean.csv`)
+- Phase 3 complete: `notebooks/03_eda.ipynb`
+- Next: Phase 4 preprocessing & feature engineering (not started)
 
-Planned order:
-1. `notebooks/01_problem_and_data_understanding.ipynb`
-2. `notebooks/02_data_cleaning.ipynb`
-3. `notebooks/03_eda.ipynb`
-4. `notebooks/04_preprocessing_and_features.ipynb`
-5. `notebooks/05_modeling.ipynb`
-6. `notebooks/06_evaluation.ipynb`
-7. `notebooks/07_explainability.ipynb`
+See `docs/04_progress.md` for the detailed handoff.
+
+## Run notebooks (in order)
+Run notebooks from the project environment after installing requirements.
+Note: `data/processed/hotel_bookings_clean.csv` is generated locally by Phase 2 and is ignored by git (`.gitignore`); regenerate it by running `notebooks/02_data_cleaning.ipynb` if missing.
+
+Notebook order:
+1. `notebooks/01_problem_and_data_understanding.ipynb` (done)
+2. `notebooks/02_data_cleaning.ipynb` (done)
+3. `notebooks/03_eda.ipynb` (done)
+4. `notebooks/04_preprocessing_and_features.ipynb` (planned)
+5. `notebooks/05_modeling.ipynb` (planned)
+6. `notebooks/06_evaluation.ipynb` (planned)
+7. `notebooks/07_explainability.ipynb` (planned)
 
 ## Run the app (Phase 8)
 After the model pipeline is trained and saved:
@@ -47,8 +57,8 @@ streamlit run app/streamlit_app.py
 ```
 
 ## Results / demo
-- **Demo link:** TBD
-- **Model metrics:** TBD (to be filled after evaluation)
+- **Demo link:** TBD (Phase 8)
+- **Model metrics:** TBD (will be filled after Phase 6 evaluation)
 - **Final report:** see `docs/05_final_report.md`
 
 ## Project memory

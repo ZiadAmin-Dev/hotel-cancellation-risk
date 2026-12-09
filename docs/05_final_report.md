@@ -9,7 +9,7 @@
 
 **Why ML is useful.** Cancellation risk depends on many interacting factors (lead time, deposit type, guest history, channel, seasonality, etc.). A supervised ML model can learn patterns from historical bookings and produce a consistent risk score for new bookings. Rule-based heuristics are harder to maintain and may miss non-obvious combinations.
 
-**Objectives (Phase 1).**
+**Objectives.**
 - Build a supervised binary classification model to predict `is_canceled` (1 = cancelled, 0 = not cancelled) using only information known at booking confirmation.
 - Produce a per-booking risk score (0–1) plus an explanation of the main drivers (SHAP in Phase 7).
 - Deliver a simple Streamlit decision-support app for reservations staff.

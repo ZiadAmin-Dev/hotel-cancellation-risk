@@ -1,5 +1,10 @@
 # Project Setup Prompt — Hotel Cancellation Risk Manager
 
+> **Status: historical setup prompt (used for initial project setup).**  
+> This file is kept for context only. It is **not** the current source of truth.
+> For current status and next steps, read: `AGENTS.md`, `docs/04_progress.md`, `docs/00_project_brief.md`, `docs/01_requirements.md`, `docs/03_decisions_log.md`, `docs/02_data_dictionary.md`.
+> Some details below (e.g., "notebooks not created yet", old config snippet, DECIDE columns) are historical and were resolved in later phases.
+
 > Paste this whole file into OpenCode as your first message, inside an empty project folder.
 > Your job in THIS session is **setup only**: create the folder structure and write the documentation files described below. Do **not** start any analysis, cleaning or modeling yet.
 
