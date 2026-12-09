@@ -44,7 +44,7 @@ Source: Kaggle "Hotel Booking Demand" dataset (see `data/README.md`). Descriptio
 - Zero-guest rows (`adults + children + babies = 0`): 180 rows (raw) — **dropped in Phase 2** (Decision #20).
 - `adr`: 1 negative value (-6.38) and 1 extreme isolated outlier (5400) — **both dropped in Phase 2** (Decisions #21/#22); other high ADR values kept (no capping).
 - `meal`: `Undefined` and `SC` mean no meal package — **standardized `Undefined -> SC` in Phase 2** (Decision #24).
-- Exact duplicate rows: 31,994 in raw; 31,997 remain in cleaned data — **kept** (Decision #18, no booking ID). Deduplicated-test sanity check planned in Phase 6.
+- Exact duplicate rows: 31,994 in raw; 31,997 remain in cleaned data — **kept** (Decision #18, no booking ID). Duplicate-robust `GroupKFold` check in Phase 5 (Decision #36); Phase 6 reports the full test set and the deduplicated subset (15,337 rows) side by side (Decision #37).
 - Class balance (cleaned): 62.92% not canceled / 37.08% canceled.
 - Time shift: cancellation behavior differs across years/months (Phase 3 evidence) — keep time-based split check in Phase 6.
 
