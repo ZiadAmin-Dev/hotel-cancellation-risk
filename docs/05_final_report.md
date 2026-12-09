@@ -60,7 +60,24 @@
 **After (evidence).** Cleaned shape 119,208 rows × 32 cols. No missing `children`/`agent`/`company` flags; only `country` remains missing (488, 0.41%) and stays excluded by default (Decision #16). `meal` has no `Undefined` (SC = 11,718). No zero-guest rows, no negative ADR, no ADR=5400; max ADR is now 510. Target balance remains stable: 75,010 not canceled (62.92%), 44,198 canceled (37.08%).
 
 ## 4. EDA Findings
-_To be completed in Phase 3._
+**Source:** `notebooks/03_eda.ipynb` (executed). Input: `data/processed/hotel_bookings_clean.csv` (119,208 rows). 13 figures saved in `reports/figures/03_*.png`.
+
+**A. Univariate (evidence).** Numeric features are heavily skewed/zero-inflated in places (`lead_time`, `adr`, `days_in_waiting_list`, previous-booking counts; many guests have 0 babies/children). Category sizes are uneven (e.g., No Deposit 104,460; Non Refund 14,586; Refundable 162; market segments/channels dominated by a few levels).
+
+**B. Bivariate (evidence).**
+- **Lead time:** cancellation rises with lead time (0–7d 9.60%, 8–30d 27.89%, 31–90d 37.73%, 91–180d 44.74%, 181–365d 55.46%, 366+d 67.65%; overall 37.08%).
+- **Deposit type (quirk):** Non Refund 99.36% canceled (n=14,586) vs No Deposit 28.40% (n=104,460) and Refundable 22.22% (n=162). Diagnostic-only `reservation_status` check (not a feature) showed Non Refund rows are overwhelmingly `Canceled` (14,459/14,586). Context: Non Refund has longer lead times (mean 212.9, median 183) than No Deposit (mean 88.8, median 57) and is concentrated in Groups/Offline TA-TO; Groups+Non Refund cancel 99.32% (n=9,172) while Groups+No Deposit cancel 28.33% (n=10,488).
+- **Hotel/segment/channel:** City Hotel cancels more than Resort Hotel; market segments/channels differ and show overlap (redundancy to handle in Phase 4).
+- **Guest history:** repeated guests cancel less (14.65%, n=3,754) than non-repeated (37.81%, n=115,454); previous cancellations are a strong risk signal (0: 33.94%, 1: 94.44%, 2+: 52.90%).
+- **Engagement:** more special requests/parking spaces associate with lower cancellation (0 requests 47.77% vs 5 requests 5.00%; parking 0 spaces 39.53% vs 1+ ~0%, small counts).
+- **ADR:** non-trivial relationship by quantile bins; confounded by segment/season/hotel.
+- **Time shift:** cancellation varies by year (2015 37.06%, 2016 35.89%, 2017 38.74%) and by month/year-month (seasonality/time shift) -> supports Phase 6 time-based robustness check.
+- **Agent/company flags:** presence differs by cancellation rate (has_agent Yes 41.31% vs No 10.32%; has_company Yes 9.04% vs No 38.76%).
+- **Country (Decision #16 investigation):** high cardinality (177), dominated by PRT (40,684). Cancellation rates vary by country, but country remains excluded by default due to leakage/timing/cardinality risk (Decision #27).
+
+**C. Multivariate/quality.** Correlation heatmap shows expected relationships (stay-night components, guest-history variables; target associations with lead time/requests/parking/history flags). VIF (numeric candidates) is moderate overall (max ~1.68 for `has_company`), so no severe multicollinearity alarm, but redundancy still warrants feature-design choices. Rare categories (<1%) exist in market_segment, distribution_channel, meal, deposit_type, customer_type, reserved/assigned room types. Unusual combos remain (e.g., 645 zero-night rows, 223 adults==0 rows) as documented limitations; `assigned_room_type` used only diagnostically.
+
+**D. Key insights for Phase 4.** (1) Lead time is a primary risk signal. (2) Non Refund is a dataset-specific/quasi-process artifact; keep as feature but avoid causal interpretation. (3) Engagement/history flags are strong actionable signals. (4) Time shift exists; keep time-based evaluation check.
 
 ## 5. Preprocessing & Feature Engineering
 _To be completed in Phase 4._

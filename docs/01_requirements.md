@@ -32,10 +32,10 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Show before/after data-quality evidence and cleaning choices.
 
 ## Phase 03 — Exploratory Data Analysis (EDA)
-- [ ] **A. Univariate:** histograms/density plots for numeric features, boxplots, count plots for key categoricals. Optional: skewness, kurtosis, transformations.
-- [ ] **B. Bivariate:** correlation heatmap (where meaningful), scatter plots, feature vs target plots, GroupBy summaries.
-- [ ] **C. Multivariate & quality:** multicollinearity (VIF) if relevant, unusual patterns and invalid combinations, rare categories. Optional: pairplot, PCA.
-- [ ] **D. Insights:** at least 3 evidence-based findings. Explain what each important figure shows, and relate findings to feature design and risks.
+- [x] **A. Univariate:** histograms/density plots for numeric features, boxplots, count plots for key categoricals. Optional: skewness, kurtosis, transformations.
+- [x] **B. Bivariate:** correlation heatmap (where meaningful), scatter plots, feature vs target plots, GroupBy summaries.
+- [x] **C. Multivariate & quality:** multicollinearity (VIF) if relevant, unusual patterns and invalid combinations, rare categories. Optional: pairplot, PCA.
+- [x] **D. Insights:** at least 3 evidence-based findings. Explain what each important figure shows, and relate findings to feature design and risks.
 
 ## Phase 04 — Data Preprocessing
 - [ ] Define X and y.
