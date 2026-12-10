@@ -51,14 +51,11 @@ Two notebook runs were started and a third is planned. Read this before touching
 2. **`GroupKFold` duplicate-robust check** (Decision #36): 4 models x 5 grouped folds, plus the per-fold class-balance report.
 3. **Both figures**: `reports/figures/05_default_vs_tuned.png` and `05_cv_scheme_comparison.png`.
 4. **An executed notebook.** `notebooks/05_modeling.ipynb` currently has **0 executed cells and 0 outputs**.
-5. **A decision on which RF grid the final run uses** (see next subsection).
 
-### Open decision that blocks the final run (needs the team)
-The tuned Random Forest row above came from the **original, untrimmed grid** and took 3 h 02 m. Decision #38 trimmed the grid for affordability (measured before relaunching: 13.6-31.6 s per fit, ~22 s mean, ~28 min for the whole search), which **will produce a different RF number and overwrite that row**. Choose before the final run:
-- **(a) Trimmed grid (recommended).** The whole notebook becomes a ~50-60 min background run and is reproducible in one sitting. The 0.8066 result is then replaced by the trimmed search's result.
-- **(b) Original grid.** Keep 0.8066 exactly as measured, but the final notebook run costs ~3 h 20 m (and must be left running in the background).
+### Decided: the final RF grid is the trimmed space (Decision #39)
+**Option (a) was chosen on 2026-12-10.** The final run uses 200/400 trees, depth 10/20/30, `min_samples_leaf` 1/2/5/10, `max_features="sqrt"`, `class_weight` None/balanced (15 iterations) — this is already what `src/modeling.py::param_grid("RandomForest")` contains, so **no code change is needed**.
 
-Either way the grid lives in `src/modeling.py::param_grid("RandomForest")`; it currently holds the trimmed space (option a).
+Consequence to state honestly in the report: the 0.8066 row above was measured on the original grid (`max_features=0.5`, `max_depth=30`) and will be **replaced** by the trimmed search's result. The original-grid number stays in the record as the measurement that motivated Decision #38; it is not the final comparison number. Expected trimmed-search cost, measured: 13.6-31.6 s per fit, ~22 s mean, ~28 min total.
 
 ### Resume procedure
 1. Confirm the RF grid (option a or b above) in `src/modeling.py::param_grid("RandomForest")`.
@@ -77,7 +74,7 @@ Either way the grid lives in `src/modeling.py::param_grid("RandomForest")`; it c
 7. **A killed `nbconvert` run leaves no notebook evidence at all**, which twice made finished work look unfinished. Before concluding a stage failed, check `reports/05_model_comparison.csv` — that is where the real results are written.
 
 ## Next Steps (Phase 5)
-1. **Team decision:** final RF grid — trimmed (a, ~60 min total) or original (b, keeps 0.8066, ~3 h 20 m). `src/modeling.py` currently holds the trimmed space.
+1. **RF grid confirmed** (Decision #39): the trimmed space is already in `src/modeling.py`, nothing to change.
 2. Run `notebooks/05_modeling.ipynb` in the background once (see resume procedure).
 3. Confirm the CSV holds 8 StratifiedKFold rows (4 baselines + 4 tuned) and the `GroupKFold` rows; confirm no duplicate group is split across folds and report the per-fold cancellation-rate spread.
 4. Show the team the default-vs-tuned table, the StratifiedKFold vs GroupKFold comparison, and the proposed candidate — **wait for approval before locking it**.
@@ -95,7 +92,7 @@ Either way the grid lives in `src/modeling.py::param_grid("RandomForest")`; it c
 - **Decided (Decision #34), Phase 4:** `distribution_channel` dropped as redundant with `market_segment`; stay-night and guest components replaced by `total_nights`/`total_guests` to remove exact collinearity; `arrival_date_year`/`week_number`/`day_of_month` kept because dropping them costs 0.5-0.8 pp of RF F1.
 - **Decided (Decision #32), Phase 4:** ADR stays raw; the train-only p99 cap was tested and rejected (+0.0004 F1).
 - **Decided (Decision #33), Phase 4:** no resampling and no class weights locked into the feature set; `class_weight='balanced'` (LR F1 0.6990 -> 0.7139, ROC-AUC unchanged) is to be compared during Phase 5 tuning and Phase 7 threshold choice.
-- **Open for Phase 5:** whether the final notebook run uses the trimmed RF grid (Decision #38, ~60 min, different RF number) or the original grid (keeps CV F1 0.8066, ~3 h 20 m).
+- **Decided (Decision #39), for Phase 5:** the final run uses the **trimmed** Random Forest grid (Decision #38 option a), so the 0.8066 original-grid row will be replaced. The whole notebook should take ~50-60 min.
 - **Open for Phase 6 (Decision #37):** 8,505 of 23,842 test rows (35.67%) are exact duplicates of training rows, so test metrics will be optimistic; report the full-test numbers and the deduplicated-subset numbers side by side, both labelled, with row counts and class balance.
 - **Known limitation for Phase 6/8:** `arrival_date_year` is in the model (it improves CV F1) but is not a real user input; the app will supply a recent year and the report must note the 2015-2017 training window.
 - **Code placement note:** Phase 2 cleaning logic is currently implemented in `notebooks/02_data_cleaning.ipynb` (reproducible, executed). `src/cleaning.py` is still a placeholder; moving reusable cleaning code into `src/` is optional cleanup (not blocking). In Phase 4/5, implement reusable logic in `src/features.py` and `src/pipeline.py` (used by notebooks/app).
@@ -112,3 +109,4 @@ Either way the grid lives in `src/modeling.py::param_grid("RandomForest")`; it c
 - 2026-12-09: Documented the duplicate-robust validation protocol: `GroupKFold` check in Phase 5 (Decision #36) and dual test reporting in Phase 6, full set + deduplicated subset of 15,337 rows (Decision #37). Updated progress, report section 5 and data dictionary to point at both. No code or analysis changes.
 - 2026-12-09: Added the study/presentation folder `docs/phases/` — `00_project_overview.md` (whole project, phase map, rules, glossary, numbers cheat sheet) plus `phase_01.md`-`phase_04.md`, each with what the phase did, the real numbers, the decisions, the 45-second pitch and likely defence questions. Linked from `README.md` and `docs/06_phase_guide.md`. No analysis changes; `phase_05.md` deliberately left until the Phase 5 numbers exist.
 - 2026-12-09: Phase 5 partially run, then paused and documented. Wrote `src/modeling.py` and `notebooks/05_modeling.ipynb`; measured 4 default baselines, tuned LR (CV F1 0.7138) and tuned RF (CV F1 0.8066, original grid, search 10,935 s). Two runs were killed (see the Phase 5 run log); the CSV survived, the notebook did not. Trimmed the RF space to keep the final run affordable (Decision #38) and measured the trimmed fits (13.6-31.6 s each). **Not done:** XGBoost tuning, `GroupKFold` rows, both figures, executed notebook, model selection. Test set untouched.
+- 2026-12-10: Team chose the **trimmed** Random Forest grid (Decision #39, option a of #38), so the final notebook run is a single ~50-60 min pass and the 0.8066 original-grid row will be replaced. `src/modeling.py` already holds that grid, so no code change was needed. Phase 5 still paused at exactly the same point; next action is to launch the notebook.

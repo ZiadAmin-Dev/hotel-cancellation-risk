@@ -119,7 +119,7 @@ Fold-to-fold standard deviation is 0.0022-0.0036 for every cell. Findings: (1) L
 > `reports/05_model_comparison.csv`, but XGBoost tuning, the `GroupKFold` duplicate-robust check, the two
 > Phase 5 figures and the final model selection are still outstanding. The tuned Random Forest row comes
 > from the original (untrimmed) search space and will be replaced when the notebook is re-run
-> (Decision #38). Do not quote this section as final.
+> (Decisions #38-#39). Do not quote this section as final.
 
 **Protocol.** 5-fold `StratifiedKFold` (seed 42) on the **training rows only** (95,366). Same 24 V7
 features and same pipeline for all four models, so differences come from the algorithm, not the input.
