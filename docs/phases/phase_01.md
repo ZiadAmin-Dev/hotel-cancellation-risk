@@ -188,9 +188,9 @@ is less common, which is our case.
 
 **"Is 37% imbalanced enough to need special handling?"**
 It is mild. Neither class is rare, so the standard threshold works; this is why no resampling is used
-at the start (Decision #33). Class weighting is instead treated as a *tunable choice* in Phase 5 and
-a *threshold decision* in Phase 7, because Phase 4 showed weighting changes the cut-off more than the
-ranking.
+at the start (Decision #33). Class weighting was treated as a *tunable choice* in Phase 5, and the
+threshold was fixed in Phase 6 (Decision #42), because Phase 4 showed weighting changes the cut-off more
+than the ranking.
 
 **"Why can't you use `reservation_status`? It's such a strong column."**
 Exactly because it is strong — it is the answer. A model using it would look near-perfect in the

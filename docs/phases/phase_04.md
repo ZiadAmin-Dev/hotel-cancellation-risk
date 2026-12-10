@@ -187,7 +187,7 @@ These matter in the defence, because they show the alternatives were tested rath
 | Experiment | Result | Outcome |
 |---|---|---|
 | Cap ADR at the **training-set 99th percentile** (252.0), inside the pipeline | LR CV F1 0.6990 → **0.6994**; ROC-AUC and PR-AUC unchanged | **Rejected** (Decision #32) — a 0.0004 gain does not justify an extra step. The `QuantileClipper` code is kept in `src/pipeline.py` for reuse. |
-| `class_weight="balanced"` for Logistic Regression | F1 0.6990 → **0.7139**, ROC-AUC **unchanged at 0.8513**, PR-AUC 0.8287 → 0.8283 | **Not locked in** (Decision #33) — it moves the decision threshold, not the ranking. Carried into Phase 5 as a *tunable* setting and Phase 7 as a *threshold* choice. |
+| `class_weight="balanced"` for Logistic Regression | F1 0.6990 → **0.7139**, ROC-AUC **unchanged at 0.8513**, PR-AUC 0.8287 → 0.8283 | **Not locked in** (Decision #33) — it moves the decision threshold, not the ranking. Carried into Phase 5 as a *tunable* setting; the threshold was fixed in Phase 6 (Decision #42), not Phase 7. |
 | Resampling (SMOTE / undersampling) | Not applied | **Not used** — 37% is a mild imbalance; changing the training distribution is a modelling choice to be compared, not frozen into the feature set. |
 
 That middle row is one of the most valuable findings of the whole project: **weighting changes where
@@ -306,8 +306,8 @@ is a few percent and the model cannot learn it — not here. And more importantl
 question is not primarily about the training distribution: Phase 4 measured that
 `class_weight='balanced'` raised F1 from 0.6990 to 0.7139 **while ROC-AUC stayed exactly 0.8513**,
 i.e. the ranking did not improve, only the cut-off moved. So the honest treatment is to tune the
-weight in Phase 5 and choose a threshold in Phase 7 against a real cost of false alarms, not to
-synthesise rows now.
+weight in Phase 5 and fix the threshold in Phase 6 from training-only OOF scores (Decision #42),
+not to synthesise rows now.
 
 **"What is `arrival_date_year` doing in the model if the app can't ask for it?"**
 It is kept because removing the date fields cost 0.5–0.8 pp of F1, so the model genuinely uses them.

@@ -191,7 +191,7 @@ and the team chose that trimmed space as final (Decision #39). It reproduced 0.8
 **"Did class weighting help?"**
 For logistic regression it raised F1 from 0.6990 to 0.7138 while ROC-AUC stayed exactly 0.8513 — it
 moved the cut-off, not the ranking. Both tree searches also chose `balanced` weights. The threshold
-itself is a Phase 7 decision, not something to declare now.
+itself was fixed in Phase 6 from training-only OOF scores (Decision #42), not declared here.
 
 **"Why is XGBoost better than the forest if the F1 difference is noise?"**
 It is not claimed to be better on F1; it is chosen because it is *tied* on the honest estimate and is

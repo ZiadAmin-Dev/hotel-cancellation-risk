@@ -74,10 +74,14 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Select the model using validation evidence; use the untouched test set **once**, at the end.
 
 ## Phase 07 — Explainable AI (XAI)
-- [ ] Use SHAP (TreeExplainer for tree models).
-- [ ] Global behaviour: the features that influence predictions overall (summary/bar plots).
-- [ ] Local behaviour: why individual bookings got their scores (waterfall plots for 2–3 examples, including one error).
-- [ ] Plain-language explanation of the key factors; compare with domain knowledge; note bias and limitations.
+> Status 2026-12-10: **complete.** `notebooks/07_explainability.ipynb` (25 cells, executed), reusable
+> `src/explain.py`, 7 figures, report §9 filled. SHAP values are log-odds of the shifted risk score (not
+> probabilities); margin reconstruction error 1.104e-05; refit reproduces Phase 6's confusion matrix exactly.
+> Four deterministic local cases, full-vs-deduplicated ranking (Spearman 0.9591) and a Non Refund sensitivity.
+- [x] Use SHAP (TreeExplainer for tree models).
+- [x] Global behaviour: the features that influence predictions overall (summary/bar plots).
+- [x] Local behaviour: why individual bookings got their scores (waterfall plots for 2–3 examples, including one error).
+- [x] Plain-language explanation of the key factors; compare with domain knowledge; note bias and limitations.
 
 ## Phase 08 — Application & Deployment (Streamlit)
 - [ ] Save and reload the complete fitted pipeline (preprocessing + model) with joblib, plus a metadata JSON (features, version, metrics, threshold).

@@ -110,7 +110,7 @@ Fold-to-fold standard deviation is 0.0022-0.0036 for every cell. Findings: (1) L
 
 **Duplicate overlap (Decision #35).** 8,505 of 23,842 test rows (35.67%) are exact duplicates of a training row on all model features plus the target. This is a property of the dataset, not of the split, and the split was deliberately left unchanged. Decision #36 adds a duplicate-robust `GroupKFold` comparison in Phase 5, and Decision #37 fixes the Phase 6 protocol: report the full test set and the deduplicated subset (15,337 rows) side by side.
 
-**Side checks.** Capping ADR at the training-set 99th percentile (252.0) changed Logistic Regression F1 from 0.6990 to 0.6994 with unchanged ROC-AUC/PR-AUC, so ADR stays raw (Decision #32). `class_weight='balanced'` raised F1 from 0.6990 to 0.7139 while ROC-AUC stayed at 0.8513 and PR-AUC slipped from 0.8287 to 0.8283 - it moves the decision threshold rather than improving the ranking, so the imbalance question is carried into Phase 5 tuning and the Phase 7 threshold decision (Decision #33). No resampling is used anywhere.
+**Side checks.** Capping ADR at the training-set 99th percentile (252.0) changed Logistic Regression F1 from 0.6990 to 0.6994 with unchanged ROC-AUC/PR-AUC, so ADR stays raw (Decision #32). `class_weight='balanced'` raised F1 from 0.6990 to 0.7139 while ROC-AUC stayed at 0.8513 and PR-AUC slipped from 0.8287 to 0.8283 - it moves the decision threshold rather than improving the ranking, so the imbalance question was carried into Phase 5 tuning and the threshold was fixed in Phase 6 from training-only OOF scores (Decision #42). No resampling is used anywhere.
 
 **Known limitations carried forward.** `arrival_date_year` is retained because it improves CV F1, but it is not a genuine user input for the app (the model was trained on 2015-2017 arrivals). 645 zero-night bookings and 223 bookings with `adults == 0` remain in the data as documented Phase 2 limitations, and the ~36% train/test duplicate overlap will make Phase 6 test metrics optimistic.
 
@@ -270,7 +270,65 @@ forward: 63.5% of short-lead cancellations missed, higher FN rate at Resort Hote
 quirk the app must flag, and the deduplicated subset over-represents rare booking profiles.
 
 ## 9. Explainable AI
-_To be completed in Phase 7._
+**Source:** `notebooks/06_evaluation.ipynb` was reused unchanged; explanations in
+`notebooks/07_explainability.ipynb` (executed, 25 cells). Reusable helper: `src/explain.py` (to be reused by
+the Phase 8 app). Figures: `reports/figures/07_global_bar.png`, `07_global_beeswarm.png`,
+`07_nonrefund_effect.png`, and `07_local_1..4_*.png`.
+
+**Units (important).** SHAP values are in the model's raw margin, i.e. **log-odds of the risk score**,
+deliberately shifted by `scale_pos_weight=1.7`. They are **not** percentage points and **not** probabilities.
+
+**Verification before explaining.** Two independent refits of the locked pipeline gave identical predictions;
+the refit confusion matrix (TN 13,128 / FP 1,874 / FN 1,680 / TP 7,160) matches Phase 6 exactly. The base
+value is 0.041713 (shifted log-odds), and base + sum of SHAP values reconstructs the XGBoost margin with a
+maximum error of **1.104e-05** over 200 rows (1.177e-05 on the 2,000-row sample, 3.925e-06 on the four
+local rows). The one-hot aggregation maps all 65 encoded columns back to the 24 booking-time features by
+summing their contributions.
+
+**Global ranking (2,000 fixed-seed full-test rows, mean |SHAP| in log-odds).**
+
+| Rank | Feature | Mean \|SHAP\| | Rank | Feature | Mean \|SHAP\| |
+|---|---|---|---|---|---|
+| 1 | deposit_type | 1.29113 | 6 | customer_type | 0.38949 |
+| 2 | lead_time | 0.61613 | 7 | market_segment | 0.35845 |
+| 3 | total_of_special_requests | 0.61040 | 8 | previous_cancellations | 0.28096 |
+| 4 | required_car_parking_spaces | 0.48353 | 9 | arrival_date_week_number | 0.20039 |
+| 5 | adr | 0.45195 | 10 | hotel | 0.17730 |
+
+**Robustness of the ranking.** On a fixed-seed 2,000-row sample of the V7-deduplicated test subset the
+Spearman rank correlation with the full-test ranking is **0.9591**. The same five features lead, but their
+order changes: full = deposit_type, lead_time, special_requests, parking, adr; dedup = parking, lead_time,
+special_requests, deposit_type, adr. `deposit_type` moves 1 → 4, `previous_cancellations` 8 → 13 and
+parking 4 → 1. Removing the 242 Non Refund rows from the 2,000-row sample pushes `deposit_type` from rank
+**1 to 5** and makes `total_of_special_requests` rank 1: the category's dominance is a data artefact.
+
+**Comparison with Phase 3 and domain knowledge.** Lead time (9.60% → 67.65% cancellation), special
+requests (47.77% at zero vs 5.00% at five), parking, ADR, customer type and market segment all agree with
+the EDA and with booking-time intuition. `previous_cancellations` ranks only 8th despite its 91.68% raw
+rate, most likely because correlated signals share credit; a lower rank does not prove unimportance.
+`deposit_type` ranks first only because Non Refund is 99.45% canceled in this dataset — a **dataset quirk,
+not a business rule**. The app must warn staff about it, and the ranking must not be read as a causal order.
+
+**Four deterministic local explanations.**
+
+| Case | Row | Actual | Risk score | Lead time | Deposit |
+|---|---|---|---|---|---|
+| High-risk, correct | 74013 | 1 | 1.0000 | 314 | Non Refund |
+| Short-lead missed cancellation | 467 | 1 | 0.1782 | 6 | No Deposit |
+| Non Refund (data quirk) | 75144 | 1 | 1.0000 | 292 | Non Refund |
+| Typical low-risk, correct | 43736 | 0 | 0.0844 | 42 | No Deposit |
+
+Waterfall figures are `07_local_1_high_risk.png`, `07_local_2_short_lead.png`, `07_local_3_Non.png`,
+`07_local_4_typical.png`. The missed short-lead cancellation scores only 0.1782 despite being canceled —
+the mechanism behind the 63.5% FN rate in the 0-7 day segment. The low-risk case at 0.0844 is the app's
+"low risk" example. Two cases share Non Refund because the deterministic "highest-score true positive"
+rule selected another Non Refund booking.
+
+**Bias and limitations.** Features such as `hotel`, `market_segment` and `customer_type` describe booking
+context and could encode uneven treatment; `country` is excluded (Decision #27), but fairness must still
+be reviewed before operational use. Correlated features share SHAP credit; the beeswarm shows categoricals
+as arbitrary integer codes; the scores are shifted risk scores, not probabilities; and the deduplicated
+ranking reorders the top features. Explanations describe this model on these data, not general causes.
 
 ## 10. Application & Deployment
 _To be completed in Phase 8._
