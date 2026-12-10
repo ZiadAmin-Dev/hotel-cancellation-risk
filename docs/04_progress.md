@@ -1,7 +1,7 @@
 # Progress — Hotel Cancellation Risk Manager
 
 ## Current Phase
-**Phase 5 (Build & Train Models) — IN PROGRESS, stopped on 2026-12-09 at the team's request. Resume from the "Phase 5 — current state" section below.** Baseline and tuned results for Logistic Regression and Random Forest are already measured and saved; XGBoost tuning, the `GroupKFold` check and the figures are still missing.
+**Phase 5 (Build & Train Models) — COMPLETE on 2026-12-10.** The notebook ran end to end (~23 min): 7 StratifiedKFold rows + 4 GroupKFold rows, both figures and all 8 interpretation cells are in place. XGBoost is locked for Phases 6-7 (Decision #40). **Next:** approve the Phase 6 plan before any code. See "Phase 5 — completed state" and "Next Steps (Phase 6)".
 
 ## Done
 - Created project folder structure (`docs/`, `data/raw/`, `data/processed/`, `notebooks/`, `src/`, `models/`, `reports/figures/`, `app/`).
@@ -15,54 +15,55 @@
 - Phase 2: created/executed `notebooks/02_data_cleaning.ipynb`; saved cleaned dataset to `data/processed/hotel_bookings_clean.csv` (raw untouched). Applied approved decisions #20–#25 (drop 180 zero-guest rows, drop 1 negative ADR row, drop 1 ADR=5400 row with evidence, fill/cast `children`, standardize `meal` Undefined->SC, create `has_agent`/`has_company` and drop raw IDs). Kept duplicates per #18.
 - Phase 3: created/executed `notebooks/03_eda.ipynb` (A-D complete). Saved 13 figures to `reports/figures/03_*.png`. Investigated Non Refund deposit quirk (diagnostic-only use of `reservation_status`, Decision #26) and confirmed country exclusion (Decision #27). Documented 4 evidence-based insights for Phase 4.
 - Phase 4: created/executed `notebooks/04_preprocessing_and_features.ipynb` (A-H complete) and reusable code in `src/features.py` (feature lists, engineered features, V0-V8 variants, split helper, forbidden-column assertion) and `src/pipeline.py` (preprocessor/pipeline builders, `QuantileClipper` for the ADR check). Locked the final feature set V7 (24 features) after approval; logged Decisions #28-#35. Saved 3 figures (`reports/figures/04_*.png`) and `data/processed/split_indices.csv` (git-ignored, regenerable).
-- Phase 5 (**in progress, not complete**): wrote `src/modeling.py` (model factories, CV evaluation, search spaces, duplicate groups, complexity summaries) and built `notebooks/05_modeling.ipynb` (29 cells: A data/groups, B algorithm justification, C baselines, D LR tuning, E RF tuning, F XGB tuning, G default-vs-tuned, H GroupKFold, I selection). Measured results are saved in `reports/05_model_comparison.csv` (4 baselines + tuned LR + tuned RF). **Still missing:** XGBoost tuning, the `GroupKFold` rows, both Phase 5 figures, and the executed notebook (it currently has zero executed cells — see the run log below).
+- Phase 5 (complete 2026-12-10): wrote `src/modeling.py` (model factories, CV evaluation, search spaces, duplicate groups, complexity summaries) and executed `notebooks/05_modeling.ipynb` (29 cells: A data/groups, B algorithm justification, C baselines, D LR tuning, E RF tuning, F XGB tuning, G default-vs-tuned, H GroupKFold, I selection; all 8 `INTERP_*` cells filled). `reports/05_model_comparison.csv` holds 7 StratifiedKFold + 4 GroupKFold rows, both figures are saved, and XGBoost is locked for Phases 6-7 (Decision #40).
 
-## Phase 5 — current state (resume here)
+## Phase 5 — completed state (2026-12-10)
 
-### Measured so far
-All rows are 5-fold `StratifiedKFold` (seed 42) on the 95,366 training rows only. The test set has not been touched.
+Run #3 (trimmed RF grid, Decision #39) was launched in the background and finished cleanly in about
+**23 min**, well under the 50-60 min estimate. `notebooks/05_modeling.ipynb` is now executed (29 cells,
+all 11 code cells have outputs, no errors), both figures exist, all 8 `INTERP_*` cells are filled from
+real outputs, and XGBoost is locked as the selected model for Phases 6-7 (Decision #40). The test set has
+never been touched.
 
-| Stage | Model | CV F1 | ROC-AUC | PR-AUC | Notes |
-|---|---|---|---|---|---|
-| baseline | DummyClassifier | 0.0000 ± 0.0000 | 0.5000 | 0.3708 | floor (prior) |
-| baseline | LogisticRegression | 0.6990 ± 0.0025 | 0.8513 | 0.8287 | L2, `C=1.0` |
-| baseline | RandomForest (100) | 0.8021 ± 0.0022 | 0.9264 | 0.9063 | library defaults |
-| baseline | XGBoost | 0.7683 ± 0.0042 | 0.9101 | 0.8852 | library defaults, `hist` |
-| tuned | LogisticRegression | **0.7138 ± 0.0041** | 0.8513 | 0.8283 | `C=0.4103`, `class_weight='balanced'`; search 486 s |
-| tuned | RandomForest | **0.8066 ± 0.0030** | 0.9286 | 0.9094 | 400 trees, `max_depth=30`, `min_samples_leaf=1`, `max_features=0.5`, `class_weight='balanced'`; search 10,935 s (3 h 02 m) |
+### Final measured results (5-fold CV, training rows only, seed 42)
 
-Two findings are already solid:
-- **Tuning LR moved the threshold, not the ranking.** F1 rose 0.6990 -> 0.7138 while ROC-AUC stayed exactly 0.8513 and PR-AUC slipped 0.8287 -> 0.8283. The search chose `class_weight='balanced'`, exactly the Phase 4 Section G warning (Decision #33).
-- **Default XGBoost is below default Random Forest** (0.7683 vs 0.8021), so XGBoost is the model that still has something to prove.
+| Stage | Model | CV F1 | ROC-AUC | PR-AUC | Mean fit | Notes |
+|---|---|---|---|---|---|---|
+| baseline | DummyClassifier | 0.0000 ± 0.0000 | 0.5000 | 0.3708 | 0.8 s | floor (prior) |
+| baseline | LogisticRegression | 0.6990 ± 0.0025 | 0.8513 | 0.8287 | 1.3 s | L2, `C=1.0` |
+| baseline | RandomForest (100) | 0.8021 ± 0.0022 | 0.9264 | 0.9063 | 2.0 s | library defaults |
+| baseline | XGBoost | 0.7683 ± 0.0042 | 0.9101 | 0.8852 | 1.5 s | library defaults, `hist` |
+| tuned | LogisticRegression | 0.7138 ± 0.0041 | 0.8513 | 0.8283 | 1.4 s | `C=0.4103`, `balanced`; search 146 s |
+| tuned | RandomForest | 0.8077 ± 0.0045 | 0.9282 | 0.9086 | 11.8 s | 200 trees, depth 30, `min_samples_leaf=1`, `max_features='sqrt'`, `balanced`; search 428 s |
+| tuned | XGBoost | 0.7920 ± 0.0054 | 0.9182 | 0.8953 | 6.3 s | 400 rounds, depth 7, lr 0.2, `scale_pos_weight=1.7`; search 458 s |
 
-### Run log (what actually happened on 2026-12-09)
-Two notebook runs were started and a third is planned. Read this before touching `05_modeling.ipynb`, because the notebook file on disk does **not** contain the evidence — only the CSV does.
+`reports/05_model_comparison.csv` holds **7 StratifiedKFold rows** (4 baselines + 3 tuned — there is
+deliberately no tuned DummyClassifier, so the earlier "8 rows" expectation was a miscount) **plus 4
+GroupKFold rows** = 11. The trimmed-grid RF result (0.8077) replaced the original-grid 0.8066: +0.11 pp
+at 428 s instead of 10,935 s, so Decision #39 cost essentially nothing.
 
-| # | RF grid | Outcome |
-|---|---|---|
-| 1 | original, untrimmed space (`max_depth` None/10/20/30, `max_features` sqrt/0.5/None) | **Baselines, tuned LR and tuned RF all completed.** The RF search took 10,935 s (3 h 02 m) for 15 candidates x 5 folds and wrote its row to `reports/05_model_comparison.csv`. The run was then killed during the XGBoost stage at ~3 h 12 m wall clock, believing RF was still running. Because `nbconvert --inplace` only saves the notebook at the end, **none of this is visible inside the notebook** — the CSV is the only surviving output. |
-| 2 | trimmed space (Decision #38: depth 10/20/30, `max_features` fixed at `sqrt`) | Launched to produce the final reproducible notebook, then stopped shortly after launch at the team's request so the state could be documented and committed. No rows were lost or changed (the CSV replaces rows by `(stage, model, cv_scheme, config)` key), but the notebook again saved no outputs. |
-| 3 | same trimmed space | **Not started.** Planned as a single ~50-60 min background pass. This is the run that must happen next. |
+- Tuning LR again moved the threshold only (ROC-AUC unchanged at 0.8513, PR-AUC 0.8287 -> 0.8283).
+- Tuning gains: XGB +2.36 pp, LR +1.48 pp, RF +0.57 pp.
 
-**Consequence:** the tuned Random Forest row in the table above is real and measured, but it belongs to the **original** grid. The trimmed grid can produce a different number and will overwrite that row on the next run.
+### Duplicate-robust check (Decision #36)
+Zero groups shared between train and validation in all 5 folds; validation cancel rates 0.3555-0.3810
+(2.55 pp spread).
 
-### What is still missing in Phase 5
-1. **XGBoost tuned** (15 iterations, `tree_method="hist"`) — never completed.
-2. **`GroupKFold` duplicate-robust check** (Decision #36): 4 models x 5 grouped folds, plus the per-fold class-balance report.
-3. **Both figures**: `reports/figures/05_default_vs_tuned.png` and `05_cv_scheme_comparison.png`.
-4. **An executed notebook.** `notebooks/05_modeling.ipynb` currently has **0 executed cells and 0 outputs**.
+| Model (tuned) | Stratified F1 | GroupKFold F1 | Difference |
+|---|---|---|---|
+| LogisticRegression | 0.7138 | 0.7122 | -0.0016 |
+| RandomForest | 0.8077 | 0.7536 | -0.0541 |
+| XGBoost | 0.7920 | 0.7522 | -0.0398 |
 
-### Decided: the final RF grid is the trimmed space (Decision #39)
-**Option (a) was chosen on 2026-12-10.** The final run uses 200/400 trees, depth 10/20/30, `min_samples_leaf` 1/2/5/10, `max_features="sqrt"`, `class_weight` None/balanced (15 iterations) — this is already what `src/modeling.py::param_grid("RandomForest")` contains, so **no code change is needed**.
+The tree models were partly memorising duplicates; the linear model was not. Under the honest grouped
+estimate RF 0.7536 and XGB 0.7522 are tied within ~1 pp fold noise.
 
-Consequence to state honestly in the report: the 0.8066 row above was measured on the original grid (`max_features=0.5`, `max_depth=30`) and will be **replaced** by the trimmed search's result. The original-grid number stays in the record as the measurement that motivated Decision #38; it is not the final comparison number. Expected trimmed-search cost, measured: 13.6-31.6 s per fit, ~22 s mean, ~28 min total.
-
-### Resume procedure
-1. Confirm the RF grid (option a or b above) in `src/modeling.py::param_grid("RandomForest")`.
-2. Run the notebook in the background: `.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=14400 notebooks\05_modeling.ipynb`. Do not start it while another kernel is alive — check with `Get-CimInstance Win32_Process -Filter "Name like 'python%'"`.
-3. Expect ~50-60 min with the trimmed grid (measured costs: baselines ~1.5 min, LR search ~8 min, RF search ~28 min, XGB search ~15-20 min, GroupKFold ~5 min). If option (b), expect ~3 h 20 m.
-4. Results are safe to re-run: `append_row` in the notebook replaces rows with the same `(stage, model, cv_scheme, config)` instead of duplicating them, so the CSV does not grow.
-5. When it finishes: check `reports/05_model_comparison.csv` has all 8 StratifiedKFold rows + the grouped rows, check the two figures, fill the notebook's `INTERP_*` markdown cells from the real outputs, then propose the candidate model for approval, fill report §6, tick the Phase 05 checklist items, write `docs/phases/phase_05.md`, and commit.
+### Selection and Phase 6 rule
+XGBoost is locked (Decision #40): the grouped numbers decide the tie, and RandomForest's 200 trees hold
+2,641,018 leaves (about 100x XGBoost's 25,545 leaves at depth 7), which makes the saved model and SHAP/app
+impractical; XGB also fits in 6.3 s vs 11.8 s per fold. Decision #41: the stratified CV F1 of 0.7920
+**must not** be quoted as expected performance — Phase 6 reports grouped CV (0.7522) next to the
+full-test and deduplicated-test (15,337 rows) numbers with row counts and class balance.
 
 ### Problems hit in Phase 5 (do not repeat these)
 1. **Runtime was badly under-estimated.** Cost model: a 100-tree forest at `max_features="sqrt"` is ~12 s; `max_features=0.5` scans 33 of 65 columns (~4x), `max_features=None` scans all 65 (~8x), and `max_depth=None` grows trees to ~47 mean depth. The first grid combined `None` with `None`, so 15 candidates x 5 folds = 75 fits needed hours. **Measure one fit before launching a search** (`_time_rf.py` was used for this and then deleted).
@@ -73,13 +74,14 @@ Consequence to state honestly in the report: the 0.8066 row above was measured o
 6. **The XGBoost `None`-depth guard and the path fix live in `src/modeling.py`**, not in the notebook, so a new session gets them automatically.
 7. **A killed `nbconvert` run leaves no notebook evidence at all**, which twice made finished work look unfinished. Before concluding a stage failed, check `reports/05_model_comparison.csv` — that is where the real results are written.
 
-## Next Steps (Phase 5)
-1. **RF grid confirmed** (Decision #39): the trimmed space is already in `src/modeling.py`, nothing to change.
-2. Run `notebooks/05_modeling.ipynb` in the background once (see resume procedure).
-3. Confirm the CSV holds 8 StratifiedKFold rows (4 baselines + 4 tuned) and the `GroupKFold` rows; confirm no duplicate group is split across folds and report the per-fold cancellation-rate spread.
-4. Show the team the default-vs-tuned table, the StratifiedKFold vs GroupKFold comparison, and the proposed candidate — **wait for approval before locking it**.
-5. After approval: fill the notebook's `INTERP_*` cells from real outputs, propose the choice in report §6, tick the 7 Phase 05 checklist items, write `docs/phases/phase_05.md` (same structure as `phase_01`-`phase_04`), update this file, then commit and push.
-6. The test set stays untouched. Model selection uses CV evidence only.
+## Next Steps (Phase 6 — plan to be proposed for approval before any code)
+1. Propose the Phase 6 plan for team approval **before** writing code or touching `notebooks/06_evaluation.ipynb`.
+2. Evaluate the locked XGBoost pipeline **once** on the untouched test set: accuracy, precision, recall, F1, ROC-AUC, PR-AUC and a confusion matrix.
+3. Report the full test set (23,842 rows) and the deduplicated subset (15,337 rows with no exact copy in train) side by side, with row counts and class balance (Decisions #18/#35/#37).
+4. Report grouped-CV F1 (0.7522) next to those test numbers; **do not** quote the stratified 0.7920 as expected performance (Decision #41).
+5. Error analysis: false positives vs false negatives and the weak segments. Reliability: calibration curve; keep saying "risk score" unless calibration justifies "probability".
+6. Add the time-based split check from Decision #3 as an extra robustness result.
+7. No tuning, threshold choice or model change in Phase 6 — those belong to their own steps.
 
 ## Open Questions
 - **Decided (Decision #14), Phase 1/2 evidence consistent:** `booking_changes` remains FORBIDDEN.
@@ -92,7 +94,9 @@ Consequence to state honestly in the report: the 0.8066 row above was measured o
 - **Decided (Decision #34), Phase 4:** `distribution_channel` dropped as redundant with `market_segment`; stay-night and guest components replaced by `total_nights`/`total_guests` to remove exact collinearity; `arrival_date_year`/`week_number`/`day_of_month` kept because dropping them costs 0.5-0.8 pp of RF F1.
 - **Decided (Decision #32), Phase 4:** ADR stays raw; the train-only p99 cap was tested and rejected (+0.0004 F1).
 - **Decided (Decision #33), Phase 4:** no resampling and no class weights locked into the feature set; `class_weight='balanced'` (LR F1 0.6990 -> 0.7139, ROC-AUC unchanged) is to be compared during Phase 5 tuning and Phase 7 threshold choice.
-- **Decided (Decision #39), for Phase 5:** the final run uses the **trimmed** Random Forest grid (Decision #38 option a), so the 0.8066 original-grid row will be replaced. The whole notebook should take ~50-60 min.
+- **Closed (Decision #39):** the trimmed RF grid was used in the final run; 0.8077 replaced the original-grid 0.8066 (+0.11 pp) and the whole notebook took ~23 min. No further action.
+- **Decided (Decision #40), Phase 5:** XGBoost is the locked model for Phases 6 and 7 — grouped CV made RF vs XGB a tie, and RF's 2,641,018 leaves are impractical for the saved artifact, SHAP and the app.
+- **Decided (Decision #41), Phase 6:** do not quote the stratified CV F1 0.7920 as expected performance; report grouped CV 0.7522 next to the full-test and deduplicated-test numbers.
 - **Open for Phase 6 (Decision #37):** 8,505 of 23,842 test rows (35.67%) are exact duplicates of training rows, so test metrics will be optimistic; report the full-test numbers and the deduplicated-subset numbers side by side, both labelled, with row counts and class balance.
 - **Known limitation for Phase 6/8:** `arrival_date_year` is in the model (it improves CV F1) but is not a real user input; the app will supply a recent year and the report must note the 2015-2017 training window.
 - **Code placement note:** Phase 2 cleaning logic is currently implemented in `notebooks/02_data_cleaning.ipynb` (reproducible, executed). `src/cleaning.py` is still a placeholder; moving reusable cleaning code into `src/` is optional cleanup (not blocking). In Phase 4/5, implement reusable logic in `src/features.py` and `src/pipeline.py` (used by notebooks/app).
@@ -110,3 +114,4 @@ Consequence to state honestly in the report: the 0.8066 row above was measured o
 - 2026-12-09: Added the study/presentation folder `docs/phases/` — `00_project_overview.md` (whole project, phase map, rules, glossary, numbers cheat sheet) plus `phase_01.md`-`phase_04.md`, each with what the phase did, the real numbers, the decisions, the 45-second pitch and likely defence questions. Linked from `README.md` and `docs/06_phase_guide.md`. No analysis changes; `phase_05.md` deliberately left until the Phase 5 numbers exist.
 - 2026-12-09: Phase 5 partially run, then paused and documented. Wrote `src/modeling.py` and `notebooks/05_modeling.ipynb`; measured 4 default baselines, tuned LR (CV F1 0.7138) and tuned RF (CV F1 0.8066, original grid, search 10,935 s). Two runs were killed (see the Phase 5 run log); the CSV survived, the notebook did not. Trimmed the RF space to keep the final run affordable (Decision #38) and measured the trimmed fits (13.6-31.6 s each). **Not done:** XGBoost tuning, `GroupKFold` rows, both figures, executed notebook, model selection. Test set untouched.
 - 2026-12-10: Team chose the **trimmed** Random Forest grid (Decision #39, option a of #38), so the final notebook run is a single ~50-60 min pass and the 0.8066 original-grid row will be replaced. `src/modeling.py` already holds that grid, so no code change was needed. Phase 5 still paused at exactly the same point; next action is to launch the notebook.
+- 2026-12-10: Phase 5 completed. Ran `notebooks/05_modeling.ipynb` once in the background (~23 min, one kernel chain verified before launch); it executed cleanly and saved both figures. Measured 4 default baselines, tuned LR/ RF/ XGB on StratifiedKFold, and a 4-model GroupKFold check with zero groups shared across folds. The trimmed RF grid gave 0.8077 (original grid 0.8066, Decision #39). Showed the default-vs-tuned and stratified-vs-grouped tables; team locked **XGBoost** for Phases 6-7 (Decision #40). Filled all 8 `INTERP_*` cells, fixed the "8 rows" miscount (7 stratified + 4 grouped = 11), ticked the Phase 05 checklist, completed report §6, wrote `docs/phases/phase_05.md`, logged Decision #41 (do not quote stratified F1 0.7920 as expected performance), and committed. Test set untouched.

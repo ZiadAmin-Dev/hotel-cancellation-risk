@@ -47,19 +47,25 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Address class imbalance only if needed, without leaking into validation data.
 
 ## Phase 05 — Build & Train Models
-> Status 2026-12-09: **not complete.** Items 1, 2, 3 and 5 have evidence already (`src/modeling.py`,
-> `notebooks/05_modeling.ipynb` sections B-C, `reports/05_model_comparison.csv`). Items 4, 6 and 7 wait
-> for the finished run (XGBoost tuning, `GroupKFold` rows, selected-candidate justification). Full state
-> and resume procedure: `docs/04_progress.md` -> "Phase 5 - current state".
+> Status 2026-12-10: **complete.** Executed notebook (29 cells), 11 measured rows in
+> `reports/05_model_comparison.csv` — **7 StratifiedKFold** (4 baselines + 3 tuned; there is deliberately
+> no tuned DummyClassifier, so the earlier "8 rows" note was a miscount) **and 4 GroupKFold** — both
+> figures, and XGBoost locked as the selected model for Phases 6-7 (Decision #40). Model selection used
+> training-set CV only; the test set was never scored. Details: `docs/04_progress.md`,
+> `docs/05_final_report.md` section 6, `docs/phases/phase_05.md`.
+> Phase 6 note: do not quote XGBoost's stratified F1 0.7920 as expected performance (Decision #41).
 - [x] Research and justify **three meaningfully different algorithms**. Implemented: Logistic Regression, Random Forest, XGBoost (plus DummyClassifier as a trivial reference).
 - [x] Use the same features and pipeline structure for a fair comparison.
 - [x] Train default baselines first, before any tuning.
-- [ ] Record validation scores, runtime and model complexity.
+- [x] Record validation scores, runtime and model complexity.
 - [x] Use cross-validation (StratifiedKFold) on the training set.
-- [ ] Tune a sensible, documented set of hyperparameters (RandomizedSearchCV is fine) on training data only.
-- [ ] Compare default vs tuned models and justify the selected candidate.
+- [x] Tune a sensible, documented set of hyperparameters (RandomizedSearchCV is fine) on training data only.
+- [x] Compare default vs tuned models and justify the selected candidate.
 
 ## Phase 06 — Model Evaluation, Error Analysis & Reliability
+> Note 2026-12-10 (Decision #41): report the selected XGBoost's grouped-CV F1 (0.7522) next to the
+> full-test and deduplicated-test (15,337 rows) numbers. The stratified-CV F1 (0.7920) is not expected
+> performance and must not be quoted alone.
 - [ ] Classification metrics: Accuracy, Precision, Recall, F1, ROC-AUC, confusion matrix (add PR-AUC).
 - [ ] Error analysis: study misclassified bookings (false positives vs false negatives) and the segments where the model is weak.
 - [ ] Reliability: check whether scores behave like probabilities (calibration curve). Do not call raw scores "probabilities" unless calibration justifies it.
