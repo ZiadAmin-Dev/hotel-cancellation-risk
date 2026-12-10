@@ -63,13 +63,15 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Compare default vs tuned models and justify the selected candidate.
 
 ## Phase 06 — Model Evaluation, Error Analysis & Reliability
-> Note 2026-12-10 (Decision #41): report the selected XGBoost's grouped-CV F1 (0.7522) next to the
-> full-test and deduplicated-test (15,337 rows) numbers. The stratified-CV F1 (0.7920) is not expected
-> performance and must not be quoted alone.
-- [ ] Classification metrics: Accuracy, Precision, Recall, F1, ROC-AUC, confusion matrix (add PR-AUC).
-- [ ] Error analysis: study misclassified bookings (false positives vs false negatives) and the segments where the model is weak.
-- [ ] Reliability: check whether scores behave like probabilities (calibration curve). Do not call raw scores "probabilities" unless calibration justifies it.
-- [ ] Select the model using validation evidence; use the untouched test set **once**, at the end.
+> Status 2026-12-10: **complete.** Threshold fixed at 0.5 (computed 0.499975) from GroupKFold OOF scores
+> before any test scoring (Decision #42); test scored once; three numbers reported side by side —
+> random-split test F1 0.8012, grouped CV 0.7522, V7-deduplicated test F1 0.6348 (15,315 rows, primary;
+> the 15,337-row Phase 4 key is a continuity row, Decision #37). Scores are risk scores, not probabilities
+> (Decision #43). Test set was not used for selection or tuning.
+- [x] Classification metrics: Accuracy, Precision, Recall, F1, ROC-AUC, confusion matrix (add PR-AUC).
+- [x] Error analysis: study misclassified bookings (false positives vs false negatives) and the segments where the model is weak.
+- [x] Reliability: check whether scores behave like probabilities (calibration curve). Do not call raw scores "probabilities" unless calibration justifies it.
+- [x] Select the model using validation evidence; use the untouched test set **once**, at the end.
 
 ## Phase 07 — Explainable AI (XAI)
 - [ ] Use SHAP (TreeExplainer for tree models).

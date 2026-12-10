@@ -184,10 +184,90 @@ expected performance. Phase 6 reports the grouped CV F1 (0.7522) alongside the f
 deduplicated-test (15,337 rows) numbers, with row counts and class balance.
 
 ## 7. Evaluation & Error Analysis
-_To be completed in Phase 6._
+**Source:** `notebooks/06_evaluation.ipynb` (executed, 29 cells). Figures:
+`reports/figures/06_threshold_tradeoff.png`, `06_confusion_matrices.png`, `06_error_by_deposit.png`.
+The test set (23,842 rows) was scored **once**; every metric here reuses that single score array.
+
+**Threshold (Decision #42).** Before scoring the test set, out-of-fold risk scores were built on the
+95,366 training rows with `GroupKFold` (zero duplicate groups crossing folds) and the F1-maximising
+threshold was selected: **0.499975**, effectively the default 0.5. OOF F1 was 0.752563 at the chosen
+threshold vs 0.752528 at 0.5 (difference 0.000035), with OOF precision 0.7547 and recall 0.7505. The
+reported 0.5 and chosen columns are therefore identical. The test set did not influence this choice.
+
+**Three honest numbers (Decision #43).** The random-split test score must not be quoted alone.
+
+| Evidence | F1 (canceled) | What it answers |
+|---|---|---|
+| Random-split test, full 23,842 rows | **0.8012** | Score on the held-out rows, but ~36% have a train copy and Non Refund is near-deterministic |
+| `GroupKFold` CV (Phase 5) | **0.7522** | Duplicate-robust estimate within the training data |
+| V7-deduplicated test, 15,315 rows | **0.6348** | Score on test bookings with no exact copy in train (primary dedup key) |
+| Continuity row: Phase-4-key dedup, 15,337 rows | 0.6349 | Same calculation with the 31-feature key that produced the logged 15,337 |
+
+**Realistic performance on genuinely unseen bookings lies between the last two, roughly 0.63-0.75.**
+The drop is not purely a class-balance effect: the deduplicated subsets have 27.24% canceled vs 37.08%
+on the full test, and ROC-AUC still falls from 0.9237 to 0.8432 (a prevalence-independent metric).
+
+**Full test metrics (both thresholds identical).** Accuracy 0.8509, precision 0.7926, recall 0.8100,
+F1 0.8012, ROC-AUC 0.9237, PR-AUC 0.8999; confusion matrix TN 13,128 / FP 1,874 / FN 1,680 / TP 7,160.
+On the primary V7-deduplicated subset: accuracy 0.7972, precision 0.6230, recall 0.6472, F1 0.6348,
+ROC-AUC 0.8432, PR-AUC 0.6888; TN 9,509 / FP 1,634 / FN 1,472 / TP 2,700.
+
+**Sensitivity — Non Refund removed, same scores, no refit.** Non Refund is 99.45% canceled in this data:
+a dataset quirk, **not a business rule**. Excluding it drops the full-test F1 from 0.8012 to **0.7059**
+(20,923 rows, 28.38% canceled, ROC-AUC 0.8867) but moves the V7-deduplicated F1 only from 0.6348 to
+**0.6316** (15,261 rows, ROC-AUC 0.8420). About 9.5 pp of the headline score comes from that one
+near-deterministic category; **the app must warn staff about it**.
+
+**Error analysis (chosen threshold, full test).** Rates are conditional within each segment: FP rate among
+actually-not-canceled bookings, FN rate among actually-canceled bookings.
+
+| Segment | n | Cancel rate | FP | FN | FP rate | FN rate |
+|---|---|---|---|---|---|---|
+| No Deposit | 20,892 | 28.38% | 1,873 | 1,676 | 12.52% | 28.26% |
+| Non Refund | 2,919 | 99.45% | 1 | 3 | 6.25% | 0.10% |
+| Refundable | 31 | 22.58% | 0 | 1 | 0.00% | 14.29% |
+| Lead 0-7 days | 3,916 | 9.24% | 73 | 230 | 2.05% | **63.54%** |
+| Lead 181+ days | 5,023 | 57.24% | 315 | 205 | 14.66% | 7.13% |
+| City Hotel | 15,731 | 42.40% | 1,231 | 1,121 | 13.59% | 16.81% |
+| Resort Hotel | 8,111 | 26.75% | 643 | 559 | 10.82% | **25.76%** |
+| Prior cancellation = 1 | 1,322 | 91.60% | 18 | 12 | 16.22% | 0.99% |
+
+Errors concentrate in **No Deposit** bookings and at **short lead times**: 63.5% of 0-7 day
+cancellations are missed. Resort Hotel has a higher FN rate than City Hotel. The deduplicated subsets keep
+the rarer, non-repeated booking profiles (27.24% canceled), so they are a sanity check, not the production
+mix.
+
+**Time-shift robustness (separate experiment, training rows only).** The data confirms the seasonal
+confound: 2015 covers months 7-12, 2016 months 1-12 and 2017 only months 1-8. Training on 2015-2016
+(62,882 rows) and evaluating on 2017 (32,484 rows) with the locked configuration gives ROC-AUC 0.8249,
+PR-AUC 0.7862, F1 0.6740 at both thresholds. That is 12.7 pp below the full-test F1, but the year windows
+cover different seasons, so the drop must not be read as pure time drift.
 
 ## 8. Reliability
-_To be completed in Phase 6._
+**Source:** `notebooks/06_evaluation.ipynb` Section E; `reports/figures/06_calibration_curve.png`.
+Calibration was **assessed only** — no calibrator was fitted and the pipeline was not changed.
+
+Brier score on the full test set: **0.1063**. Reliability bins (quantile, 10 bins):
+
+| Mean risk score | Observed cancel rate | Gap (observed − score) |
+|---|---|---|
+| 0.0022 | 0.0042 | +0.0019 |
+| 0.0244 | 0.0269 | +0.0025 |
+| 0.0670 | 0.0638 | −0.0033 |
+| 0.1353 | 0.0977 | −0.0375 |
+| 0.2368 | 0.1586 | −0.0782 |
+| 0.3736 | 0.2785 | −0.0951 |
+| 0.5608 | 0.4639 | −0.0969 |
+| 0.7727 | 0.6820 | −0.0906 |
+| 0.9572 | 0.9321 | −0.0251 |
+| 1.0000 | 1.0000 | 0.0000 |
+
+In the middle of the range the scores overstate cancellation by 3.8-9.7 pp. This is expected from
+`scale_pos_weight=1.7`, tuned in Phase 5 to favour recall: it deliberately shifts the decision function,
+so the outputs are **risk scores, not probabilities by design**. Every app output and report statement must
+use "risk score" unless a separately approved calibration step justifies otherwise. Limitations carried
+forward: 63.5% of short-lead cancellations missed, higher FN rate at Resort Hotel, Non Refund is a data
+quirk the app must flag, and the deduplicated subset over-represents rare booking profiles.
 
 ## 9. Explainable AI
 _To be completed in Phase 7._

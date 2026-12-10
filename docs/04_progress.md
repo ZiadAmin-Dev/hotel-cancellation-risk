@@ -1,7 +1,7 @@
 # Progress — Hotel Cancellation Risk Manager
 
 ## Current Phase
-**Phase 5 (Build & Train Models) — COMPLETE on 2026-12-10.** The notebook ran end to end (~23 min): 7 StratifiedKFold rows + 4 GroupKFold rows, both figures and all 8 interpretation cells are in place. XGBoost is locked for Phases 6-7 (Decision #40). **Next:** approve the Phase 6 plan before any code. See "Phase 5 — completed state" and "Next Steps (Phase 6)".
+**Phase 6 (Evaluation, Error Analysis & Reliability) — COMPLETE on 2026-12-10.** The locked XGBoost was scored once on the untouched test set after a training-only threshold choice. Three numbers are reported side by side: random-split test F1 0.8012, grouped CV 0.7522, V7-deduplicated test 0.6348; realistic unseen-bookings performance lies between the last two. **Next:** approve the Phase 7 (SHAP) plan before any code.
 
 ## Done
 - Created project folder structure (`docs/`, `data/raw/`, `data/processed/`, `notebooks/`, `src/`, `models/`, `reports/figures/`, `app/`).
@@ -16,6 +16,7 @@
 - Phase 3: created/executed `notebooks/03_eda.ipynb` (A-D complete). Saved 13 figures to `reports/figures/03_*.png`. Investigated Non Refund deposit quirk (diagnostic-only use of `reservation_status`, Decision #26) and confirmed country exclusion (Decision #27). Documented 4 evidence-based insights for Phase 4.
 - Phase 4: created/executed `notebooks/04_preprocessing_and_features.ipynb` (A-H complete) and reusable code in `src/features.py` (feature lists, engineered features, V0-V8 variants, split helper, forbidden-column assertion) and `src/pipeline.py` (preprocessor/pipeline builders, `QuantileClipper` for the ADR check). Locked the final feature set V7 (24 features) after approval; logged Decisions #28-#35. Saved 3 figures (`reports/figures/04_*.png`) and `data/processed/split_indices.csv` (git-ignored, regenerable).
 - Phase 5 (complete 2026-12-10): wrote `src/modeling.py` (model factories, CV evaluation, search spaces, duplicate groups, complexity summaries) and executed `notebooks/05_modeling.ipynb` (29 cells: A data/groups, B algorithm justification, C baselines, D LR tuning, E RF tuning, F XGB tuning, G default-vs-tuned, H GroupKFold, I selection; all 8 `INTERP_*` cells filled). `reports/05_model_comparison.csv` holds 7 StratifiedKFold + 4 GroupKFold rows, both figures are saved, and XGBoost is locked for Phases 6-7 (Decision #40).
+- Phase 6 (complete 2026-12-10): wrote and executed `notebooks/06_evaluation.ipynb` (29 cells, one test scoring pass). Threshold chosen from training-only GroupKFold OOF scores: 0.499975, logged as 0.5 (Decision #42). Full test F1 0.8012, grouped CV 0.7522, primary V7-deduplicated test (15,315 rows) F1 0.6348; continuity 15,337-row key 0.6349 (Decision #37 wording corrected). Non Refund sensitivity, error-by-segment tables, calibration (Brier 0.1063, risk scores not probabilities) and a separate time-shift experiment (2017 F1 0.6740) are all in the notebook and report §7-§8; four `06_*` figures saved. Decisions #41-#43 logged; Phase 06 checklist ticked. Test set scored once, never used for selection.
 
 ## Phase 5 — completed state (2026-12-10)
 
@@ -74,14 +75,13 @@ full-test and deduplicated-test (15,337 rows) numbers with row counts and class 
 6. **The XGBoost `None`-depth guard and the path fix live in `src/modeling.py`**, not in the notebook, so a new session gets them automatically.
 7. **A killed `nbconvert` run leaves no notebook evidence at all**, which twice made finished work look unfinished. Before concluding a stage failed, check `reports/05_model_comparison.csv` — that is where the real results are written.
 
-## Next Steps (Phase 6 — plan to be proposed for approval before any code)
-1. Propose the Phase 6 plan for team approval **before** writing code or touching `notebooks/06_evaluation.ipynb`.
-2. Evaluate the locked XGBoost pipeline **once** on the untouched test set: accuracy, precision, recall, F1, ROC-AUC, PR-AUC and a confusion matrix.
-3. Report the full test set (23,842 rows) and the deduplicated subset (15,337 rows with no exact copy in train) side by side, with row counts and class balance (Decisions #18/#35/#37).
-4. Report grouped-CV F1 (0.7522) next to those test numbers; **do not** quote the stratified 0.7920 as expected performance (Decision #41).
-5. Error analysis: false positives vs false negatives and the weak segments. Reliability: calibration curve; keep saying "risk score" unless calibration justifies "probability".
-6. Add the time-based split check from Decision #3 as an extra robustness result.
-7. No tuning, threshold choice or model change in Phase 6 — those belong to their own steps.
+## Next Steps (Phase 7 — plan to be proposed for approval before any code)
+1. Propose the Phase 7 (SHAP/XAI) plan for team approval **before** writing code or touching `notebooks/07_explainability.ipynb`.
+2. Use `TreeExplainer` on the locked XGBoost model; explain the raw model output, keeping the Phase 6 caveat that scores are risk scores, not probabilities.
+3. Global behaviour: summary/bar plots of the features that drive predictions most, checked against Phase 3 domain evidence.
+4. Local behaviour: waterfall-style explanations for 2-3 bookings, including one error (e.g., a short-lead missed cancellation), and one Non Refund booking with the data-quirk warning.
+5. Plain-language interpretation, bias/limitations, and the link to the app's explanation panel in Phase 8.
+6. No model change, no threshold change and no test-set re-scoring: reuse the fitted pipeline and the Phase 6 evidence.
 
 ## Open Questions
 - **Decided (Decision #14), Phase 1/2 evidence consistent:** `booking_changes` remains FORBIDDEN.
@@ -97,7 +97,9 @@ full-test and deduplicated-test (15,337 rows) numbers with row counts and class 
 - **Closed (Decision #39):** the trimmed RF grid was used in the final run; 0.8077 replaced the original-grid 0.8066 (+0.11 pp) and the whole notebook took ~23 min. No further action.
 - **Decided (Decision #40), Phase 5:** XGBoost is the locked model for Phases 6 and 7 — grouped CV made RF vs XGB a tie, and RF's 2,641,018 leaves are impractical for the saved artifact, SHAP and the app.
 - **Decided (Decision #41), Phase 6:** do not quote the stratified CV F1 0.7920 as expected performance; report grouped CV 0.7522 next to the full-test and deduplicated-test numbers.
-- **Open for Phase 6 (Decision #37):** 8,505 of 23,842 test rows (35.67%) are exact duplicates of training rows, so test metrics will be optimistic; report the full-test numbers and the deduplicated-subset numbers side by side, both labelled, with row counts and class balance.
+- **Decided (Decision #42), Phase 6:** threshold fixed at 0.5 (computed 0.499975) from training-only GroupKFold OOF scores; it coincides with the default, so both reported test columns are identical.
+- **Decided (Decision #43), Phase 6:** report three numbers side by side — random-split test 0.8012, grouped CV 0.7522, V7-deduplicated test 0.6348 — realistic unseen-bookings performance is between the last two. Non Refund is a data quirk, not a business rule; the app must warn about it. Scores are risk scores, not probabilities.
+- **Closed (Decision #37, wording corrected 2026-12-10):** two dedup keys were measured. Primary = 24 V7 features + target, 15,315 rows (8,527 duplicates, 27.24% canceled), matching the Phase 5 `GroupKFold` key; continuity = the Phase 4 code's 26 base + 5 engineered + target, 15,337 rows (8,505 duplicates). Metrics differ by 0.0001 F1. The original wording that attributed 15,337 to the 24 V7 columns was wrong and is corrected in the decisions log.
 - **Known limitation for Phase 6/8:** `arrival_date_year` is in the model (it improves CV F1) but is not a real user input; the app will supply a recent year and the report must note the 2015-2017 training window.
 - **Code placement note:** Phase 2 cleaning logic is currently implemented in `notebooks/02_data_cleaning.ipynb` (reproducible, executed). `src/cleaning.py` is still a placeholder; moving reusable cleaning code into `src/` is optional cleanup (not blocking). In Phase 4/5, implement reusable logic in `src/features.py` and `src/pipeline.py` (used by notebooks/app).
 
@@ -115,3 +117,4 @@ full-test and deduplicated-test (15,337 rows) numbers with row counts and class 
 - 2026-12-09: Phase 5 partially run, then paused and documented. Wrote `src/modeling.py` and `notebooks/05_modeling.ipynb`; measured 4 default baselines, tuned LR (CV F1 0.7138) and tuned RF (CV F1 0.8066, original grid, search 10,935 s). Two runs were killed (see the Phase 5 run log); the CSV survived, the notebook did not. Trimmed the RF space to keep the final run affordable (Decision #38) and measured the trimmed fits (13.6-31.6 s each). **Not done:** XGBoost tuning, `GroupKFold` rows, both figures, executed notebook, model selection. Test set untouched.
 - 2026-12-10: Team chose the **trimmed** Random Forest grid (Decision #39, option a of #38), so the final notebook run is a single ~50-60 min pass and the 0.8066 original-grid row will be replaced. `src/modeling.py` already holds that grid, so no code change was needed. Phase 5 still paused at exactly the same point; next action is to launch the notebook.
 - 2026-12-10: Phase 5 completed. Ran `notebooks/05_modeling.ipynb` once in the background (~23 min, one kernel chain verified before launch); it executed cleanly and saved both figures. Measured 4 default baselines, tuned LR/ RF/ XGB on StratifiedKFold, and a 4-model GroupKFold check with zero groups shared across folds. The trimmed RF grid gave 0.8077 (original grid 0.8066, Decision #39). Showed the default-vs-tuned and stratified-vs-grouped tables; team locked **XGBoost** for Phases 6-7 (Decision #40). Filled all 8 `INTERP_*` cells, fixed the "8 rows" miscount (7 stratified + 4 grouped = 11), ticked the Phase 05 checklist, completed report §6, wrote `docs/phases/phase_05.md`, logged Decision #41 (do not quote stratified F1 0.7920 as expected performance), and committed. Test set untouched.
+- 2026-12-10: Phase 6 completed. Wrote and executed `notebooks/06_evaluation.ipynb` (29 cells, ~1.5 min per run; no step over 10 min). Threshold was fixed from GroupKFold OOF scores on training rows only (0.499975, logged as 0.5, Decision #42) before the test set was scored once. Reported random-split test F1 0.8012, grouped CV 0.7522 and primary V7-deduplicated test F1 0.6348 (15,315 rows), with the 15,337-row Phase 4 key as a continuity row; corrected Decision #37's wording. Added a no-refit Non Refund sensitivity (full-test F1 0.7059 without it, dedup 0.6316), error-by-segment tables, calibration (Brier 0.1063, risk scores not probabilities) and a separate time-shift experiment (2017 F1 0.6740, seasonal confound). Filled report §7-§8, ticked Phase 06 items, logged Decisions #42-#43, wrote `docs/phases/phase_06.md`, and committed. Test set scored once, never used for selection.
