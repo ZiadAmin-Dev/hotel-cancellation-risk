@@ -115,7 +115,43 @@ Fold-to-fold standard deviation is 0.0022-0.0036 for every cell. Findings: (1) L
 **Known limitations carried forward.** `arrival_date_year` is retained because it improves CV F1, but it is not a genuine user input for the app (the model was trained on 2015-2017 arrivals). 645 zero-night bookings and 223 bookings with `adults == 0` remain in the data as documented Phase 2 limitations, and the ~36% train/test duplicate overlap will make Phase 6 test metrics optimistic.
 
 ## 6. Models (baseline vs tuned comparison table)
-_To be completed in Phase 5._
+> **Status: provisional — Phase 5 is not finished.** Every number below is a real measurement stored in
+> `reports/05_model_comparison.csv`, but XGBoost tuning, the `GroupKFold` duplicate-robust check, the two
+> Phase 5 figures and the final model selection are still outstanding. The tuned Random Forest row comes
+> from the original (untrimmed) search space and will be replaced when the notebook is re-run
+> (Decision #38). Do not quote this section as final.
+
+**Protocol.** 5-fold `StratifiedKFold` (seed 42) on the **training rows only** (95,366). Same 24 V7
+features and same pipeline for all four models, so differences come from the algorithm, not the input.
+Hyperparameters are tuned with `RandomizedSearchCV` on the training folds, ranked by F1 for the
+cancelled class; ROC-AUC and PR-AUC are reported as support. The test set (23,842 rows) has not been
+scored. `RANDOM_STATE = 42` everywhere.
+
+| Stage | Model | CV F1 | ROC-AUC | PR-AUC | Mean fit | Complexity |
+|---|---|---|---|---|---|---|
+| baseline | DummyClassifier (`prior`) | 0.0000 ± 0.0000 | 0.5000 | 0.3708 | 3.1 s | floor |
+| baseline | LogisticRegression (L2, `C=1.0`) | 0.6990 ± 0.0025 | 0.8513 | 0.8287 | 4.9 s | 65 coefficients |
+| baseline | RandomForest (100 trees, defaults) | 0.8021 ± 0.0022 | 0.9264 | 0.9063 | 9.2 s | mean depth 46.4, 1.3 M leaves |
+| baseline | XGBoost (defaults, `hist`) | 0.7683 ± 0.0042 | 0.9101 | 0.8852 | 4.1 s | 100 rounds, depth 6, 8,184 nodes |
+| tuned | LogisticRegression | **0.7138 ± 0.0041** | 0.8513 | 0.8283 | 4.7 s | `C=0.4103`, `class_weight='balanced'`; search 487 s |
+| tuned | RandomForest | **0.8066 ± 0.0030** | 0.9286 | 0.9094 | 63.7 s | 400 trees, depth 30, `min_samples_leaf=1`, `max_features=0.5`, `class_weight='balanced'`; search 10,935 s |
+
+**What the measurements already show.**
+
+1. **Tuning Logistic Regression moved the threshold, not the ranking.** F1 rose 0.6990 -> 0.7138, but
+   ROC-AUC stayed at exactly 0.8513 and PR-AUC slipped 0.8287 -> 0.8283. The search picked
+   `class_weight='balanced'`, which is exactly the Phase 4 warning (Decision #33): weighting changes
+   where the cut-off sits, not how well the model orders bookings.
+2. **Random Forest is the strongest model so far, and tuning it bought +0.45 pp F1** (0.8021 ->
+   0.8066) with ROC-AUC 0.9264 -> 0.9286. The gain is real but small, and it cost 3 h 02 m of search.
+3. **XGBoost at library defaults is clearly behind Random Forest** (F1 0.7683 vs 0.8021), so it is the
+   one model that must prove itself through tuning; it has not been tuned yet.
+4. **The DummyClassifier's F1 is 0.0000 by construction** (it always predicts the majority class), which
+   is why accuracy alone would be a misleading metric here and F1 for the cancelled class is primary.
+
+**Still to add to this section.** Tuned XGBoost; the `StratifiedKFold` vs `GroupKFold` comparison on
+identical rows (Decision #36); the default-vs-tuned figure and the CV-scheme figure; and the justified
+selected candidate, which needs team approval before it is locked.
 
 ## 7. Evaluation & Error Analysis
 _To be completed in Phase 6._

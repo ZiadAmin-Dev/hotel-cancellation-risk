@@ -11,6 +11,7 @@ A university ML project that predicts hotel booking cancellation risk (`is_cance
 ## Folder structure (purpose)
 - `AGENTS.md` — Rules for AI agents/humans working in this repo (read first)
 - `docs/` — Project memory: brief, requirements checklist, data dictionary, decisions log, progress, report skeleton
+- `docs/phases/` — Study notes for the presentation: `00_project_overview.md` plus one plain-language `phase_NN.md` per phase (what we did, the numbers, why, and likely questions)
 - `data/raw/` — Original dataset file (`hotel_bookings.csv`, never modified)
 - `data/processed/` — Cleaned/derived datasets created by notebooks/scripts
 - `notebooks/` — Phase-by-phase notebooks (created one per phase, run in order)

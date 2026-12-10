@@ -47,11 +47,15 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Address class imbalance only if needed, without leaking into validation data.
 
 ## Phase 05 — Build & Train Models
-- [ ] Research and justify **three meaningfully different algorithms**. Planned: Logistic Regression, Random Forest, XGBoost (plus DummyClassifier as a trivial reference).
-- [ ] Use the same features and pipeline structure for a fair comparison.
-- [ ] Train default baselines first, before any tuning.
+> Status 2026-12-09: **not complete.** Items 1, 2, 3 and 5 have evidence already (`src/modeling.py`,
+> `notebooks/05_modeling.ipynb` sections B-C, `reports/05_model_comparison.csv`). Items 4, 6 and 7 wait
+> for the finished run (XGBoost tuning, `GroupKFold` rows, selected-candidate justification). Full state
+> and resume procedure: `docs/04_progress.md` -> "Phase 5 - current state".
+- [x] Research and justify **three meaningfully different algorithms**. Implemented: Logistic Regression, Random Forest, XGBoost (plus DummyClassifier as a trivial reference).
+- [x] Use the same features and pipeline structure for a fair comparison.
+- [x] Train default baselines first, before any tuning.
 - [ ] Record validation scores, runtime and model complexity.
-- [ ] Use cross-validation (StratifiedKFold) on the training set.
+- [x] Use cross-validation (StratifiedKFold) on the training set.
 - [ ] Tune a sensible, documented set of hyperparameters (RandomizedSearchCV is fine) on training data only.
 - [ ] Compare default vs tuned models and justify the selected candidate.
 

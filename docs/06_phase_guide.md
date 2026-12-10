@@ -10,6 +10,8 @@ This file is a quick map of the project phases. It is a navigation/help document
 - `docs/02_data_dictionary.md` ? column meanings and feature/leakage rules
 - `docs/05_final_report.md` ? report section filled phase by phase
 
+**Study / presentation material:** `docs/phases/` ? start with `00_project_overview.md`, then one `phase_NN.md` per phase (plain-language explanation, the numbers, why each choice was made, and likely defence questions). Written for a human studying the project, not for the agent.
+
 ## Global rules (apply to every phase)
 - One phase at a time. Plan before non-trivial work and get approval for choices with alternatives.
 - Prediction moment = **booking confirmation**. Use only booking-time information.
@@ -27,8 +29,8 @@ This file is a quick map of the project phases. It is a navigation/help document
 | 1. Problem & Data Understanding | `notebooks/01_problem_and_data_understanding.ipynb` | Understand the business problem, dataset, target, leakage risks, and data quality. | Problem/objectives in docs, target balance figure (`reports/figures/01_target_balance.png`), initial data-quality/leakage notes. | Done |
 | 2. Data Cleaning | `notebooks/02_data_cleaning.ipynb` | Clean data with justified, logged decisions; preserve raw data. | `data/processed/hotel_bookings_clean.csv` (local, git-ignored), before/after evidence, Decisions #20?#25. | Done |
 | 3. EDA | `notebooks/03_eda.ipynb` | Explore patterns and risks to inform feature design/modeling. | 13 saved figures (`reports/figures/03_*.png`), univariate/bivariate/multivariate evidence, >=3 insights, Decisions #26?#27. | Done |
-| 4. Preprocessing & Feature Engineering | `notebooks/04_preprocessing_and_features.ipynb` (+ `src/features.py`, `src/pipeline.py`) | Define X/y, split data, build leakage-safe preprocessing pipeline, engineer justified booking-time features. | Reusable pipeline code, feature list/rationale, train/test split evidence, comparison with/without engineered features where feasible. | Next |
-| 5. Modeling | `notebooks/05_modeling.ipynb` | Train and compare baselines/tuned models fairly. | Dummy + Logistic Regression + Random Forest + XGBoost (planned), CV results, default vs tuned comparison, selected candidate rationale. | Planned |
+| 4. Preprocessing & Feature Engineering | `notebooks/04_preprocessing_and_features.ipynb` (+ `src/features.py`, `src/pipeline.py`) | Define X/y, split data, build leakage-safe preprocessing pipeline, engineer justified booking-time features. | Reusable pipeline code, feature list/rationale (final set V7, 24 features), train/test split evidence, ablation with/without engineered features. | Done |
+| 5. Modeling | `notebooks/05_modeling.ipynb` (+ `src/modeling.py`) | Train and compare baselines/tuned models fairly. | Dummy + Logistic Regression + Random Forest + XGBoost, CV results (4 baselines + tuned LR + tuned RF measured so far), default vs tuned comparison, selected candidate rationale. | **In progress (paused 2026-12-09)** — see `docs/04_progress.md` "Phase 5 - current state" |
 | 6. Evaluation, Error Analysis & Reliability | `notebooks/06_evaluation.ipynb` | Evaluate selected model honestly and check reliability. | Metrics (F1/ROC-AUC/PR-AUC/etc.), confusion matrix, FP/FN error analysis, calibration check, one-time final test evaluation, duplicate-sanity check note. | Planned |
 | 7. Explainable AI (XAI) | `notebooks/07_explainability.ipynb` | Explain global and local model behavior. | SHAP summary/bar plots, 2?3 local explanations (including one error), plain-language interpretation and limitations. | Planned |
 | 8. App & Deployment | `app/streamlit_app.py` (+ `models/`, `src/`) | Deliver a usable decision-support prototype. | Saved pipeline + `models/metadata.json`, Streamlit form with validation, risk score/label + SHAP explanation, local run/deploy instructions. | Planned |
