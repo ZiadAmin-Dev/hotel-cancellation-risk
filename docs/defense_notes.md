@@ -99,3 +99,6 @@ No dataset is needed at runtime — only `models/hotel_cancel_pipeline.joblib` (
 Local launch: `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`. Eight built-in `AppTest`
 checks pass. Community Cloud steps (including a private repo) are documented in `docs/deployment.md`;
 **no deployment was executed** and no credentials are held here.
+
+## 19. Why is the cleaning in a notebook and not in `src/`?
+Because notebook 02 is the place where the evidence belongs: the before/after table, the ADR top-10 gap and Decisions #20-#25 sit next to the code that produced the cleaned CSV. The cleaning runs once, is executed and reproducible, and is not reused by any other component — the app never cleans data, it only validates a new booking's inputs and scores it with the saved pipeline. `src/cleaning.py` is therefore only a pointer note, not an active module (Decision #51). Validation follows the same pattern: it lives in `app/streamlit_app.py` and is covered by `tests/test_app.py`, so `src/validation.py` is intentionally unused. This is a placement choice, not missing work.
