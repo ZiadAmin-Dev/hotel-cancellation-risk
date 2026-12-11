@@ -12,6 +12,7 @@ Everything here is written in **simple English**. File names, paths, code, metri
 |---|---|---|
 | `00_START_HERE.md` | How to use the guide, order, checklist | 10 min |
 | `01_project_overview.md` | The whole project on a few pages | 15 min |
+| `01b_data_files.md` | Understand the raw, cleaned and split CSVs before anything else | 12 min |
 | `02_glossary.md` | Every term in plain English, plus how to read our code | 25 min |
 | `03_reading_figures.md` | How to read and present all 30 saved figures | 15 min |
 | `phase_01_problem_and_data.md` | Problem and data | 10–12 min |
@@ -24,11 +25,12 @@ Everything here is written in **simple English**. File names, paths, code, metri
 | `phase_08_app.md` | App and artifact | 12–15 min |
 | `99_exam_prep.md` | Final revision pack | 15 min |
 
-Total reading time is about **2¾–3¼ hours**, plus about 10 minutes per hands-on exercise if you do all of them.
+Total reading time is about **3–3½ hours**, plus about 10 minutes per hands-on exercise if you do all of them.
 
 ## Progress checklist
 - [ ] Read `00_START_HERE.md` and understood the rules.
 - [ ] Read `01_project_overview.md` and can explain the problem in one sentence.
+- [ ] Read `01b_data_files.md` and can describe each CSV, one row, and the forbidden columns.
 - [ ] Read `02_glossary.md` and can tell leakage from overfitting, and risk score from probability.
 - [ ] Read `03_reading_figures.md` and can present the six core figures with their exact numbers.
 - [ ] `phase_01_problem_and_data.md`
