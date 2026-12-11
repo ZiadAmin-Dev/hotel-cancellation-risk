@@ -3,7 +3,7 @@
 **Notebook:** `notebooks/07_explainability.ipynb` (executed top to bottom, 25 cells)
 **Code:** `src/explain.py` (reused by the Phase 8 app)
 **Figures:** `reports/figures/07_global_bar.png`, `07_global_beeswarm.png`, `07_nonrefund_effect.png`,
-`07_local_1_high_risk.png`, `07_local_2_short_lead.png`, `07_local_3_Non.png`, `07_local_4_typical.png`
+`07_local_1_typical.png`, `07_local_2_short_lead.png`, `07_local_3_Non.png`, `07_local_4_typical.png`
 **Status:** complete 2026-12-10
 
 ---
@@ -69,8 +69,10 @@ deterministic category. Correlated features also share credit, so a lower rank n
 Lead time (9.60% → 67.65% cancellation), special requests (47.77% at zero vs 5.00% at five), parking,
 ADR, customer type and market segment all agree with the EDA and with booking-time intuition.
 `previous_cancellations` ranks only 8th despite a 91.68% raw cancellation rate, most likely because
-correlated signals share credit. `deposit_type` ranks first only because of the Non Refund quirk. The
-ranking describes this model on these data; it is not a causal ordering of business drivers.
+correlated features share credit; on the deduplicated sample it falls to 13th, a caveat about attribution
+rather than evidence that history is unimportant. `deposit_type` ranks first only because of the Non Refund
+quirk. **SHAP describes what the model uses — association in these data, not causes of cancellation.** The
+ranking is not a causal ordering of business drivers and does not transfer automatically.
 
 ---
 
@@ -78,15 +80,28 @@ ranking describes this model on these data; it is not a causal ordering of busin
 
 | Case | Row | Actual | Risk score | Lead time | Deposit |
 |---|---|---|---|---|---|
-| High-risk, correct | 74013 | 1 | 1.0000 | 314 | Non Refund |
+| Typical high-risk, No Deposit | 75689 | 1 | 1.0000 | 312 | No Deposit |
 | Short-lead missed cancellation | 467 | 1 | 0.1782 | 6 | No Deposit |
 | Non Refund (data quirk) | 75144 | 1 | 1.0000 | 292 | Non Refund |
 | Typical low-risk, correct | 43736 | 0 | 0.0844 | 42 | No Deposit |
 
-Selected by fixed rules (highest-score true positive; first short-lead false negative; first Non Refund row;
-true negative closest to the median score) so nothing is cherry-picked. The missed short-lead cancellation
-scoring 0.1782 despite being canceled is the concrete mechanism behind the 63.5% FN rate in that segment.
-Two cases share Non Refund because the deterministic high-risk rule selected another Non Refund booking.
+Selected by fixed rules (highest-score true positive **among No Deposit bookings**; first short-lead false
+negative; first Non Refund row; true negative closest to the median score) so nothing is cherry-picked.
+Row 74013 was dropped as a duplicate Non Refund demonstration; row 75144 remains the clearly labelled quirk
+case. The missed short-lead cancellation scoring 0.1782 despite being canceled is the concrete mechanism
+behind the 63.5% FN rate in that segment.
+
+Plain-language attributions — top three factors **raising** and **lowering the risk score**, associations
+only, with no percentages and no causal claims:
+
+- **High-risk (row 75689):** raises — previous cancellations; a prior-cancellation indicator; a long lead
+  time. Lowers — customer type; the No Deposit deposit type; arrival date year.
+- **Short-lead miss (row 467):** raises — market segment; customer type; no parking request. Lowers — a
+  short lead time; the No Deposit deposit type; special requests.
+- **Non Refund quirk (row 75144):** raises — the Non Refund deposit type; previous cancellations; a
+  prior-cancellation indicator. Lowers — customer type; a low daily rate; arrival date year.
+- **Low-risk (row 43736):** raises — a short stay; no parking request; meal. Lowers — customer type; the
+  No Deposit deposit type; special requests.
 
 ---
 
@@ -96,17 +111,22 @@ Two cases share Non Refund because the deterministic high-risk rule selected ano
 |---|---|
 | 44 | TreeExplainer + aggregation to 24 features in `src/explain.py`; log-odds units; exactness and margin checks |
 | 45 | Ranking consistent with Phase 3 but deposit_type #1 is the Non Refund artefact; show dedup and Non Refund-removed rankings; four deterministic local cases; app must warn |
+| 46 | High-risk local example restricted to No Deposit (row 75689), row 74013 dropped; plain-language "raises/lowers the risk score" attributions; association not causation; bias/limitations subsection |
 
 ---
 
 ## 8. Limitations and bias carried forward
 
-- SHAP values are log-odds of a **shifted risk score**, not probabilities.
-- Correlated features split credit; the beeswarm displays categoricals as arbitrary integer codes.
+- SHAP values are log-odds of a **shifted risk score**, not probabilities, and they measure **association,
+  not causation** — explanations must not be read as reasons a guest cancelled.
+- `hotel` and `market_segment` can act as proxies for guest or channel characteristics and must not be used
+  to discriminate; `country` is excluded (Decision #27), but fairness still needs review before use.
+- The data cover only **two Portuguese hotels with arrivals from 2015 to 2017**; generalisation to other
+  properties, countries or periods is unproven.
+- Non Refund is a dataset artefact (99.45% canceled); the app must label it as such, not as a business rule.
+- Correlated features split credit (`previous_cancellations` rank 8, 13 on deduplicated rows); the beeswarm
+  displays categoricals as arbitrary integer codes.
 - The deduplicated ranking reorders the top features (Spearman 0.9591), so importance is sample-dependent.
-- `hotel`, `market_segment` and `customer_type` describe booking context and could encode uneven treatment;
-  `country` is excluded (Decision #27), but fairness still needs review before operational use.
-- Non Refund is a data artefact; the app must label it as such.
 
 ---
 
@@ -119,8 +139,9 @@ Two cases share Non Refund because the deterministic high-risk rule selected ano
 > and parking, which broadly matches the EDA — but deposit type is only first because Non Refund is 99.45%
 > canceled in this dataset, a quirk the app must warn about. On deduplicated rows the ranking is stable
 > (Spearman 0.96) but the top order changes; removing Non Refund drops deposit type from first to fifth.
-> Four deterministic local cases cover high risk, a missed short-lead cancellation, Non Refund and a typical
-> low-risk booking."
+> Four deterministic local cases cover a typical No Deposit high-risk booking, a missed short-lead
+> cancellation, a labelled Non Refund quirk and a typical low-risk booking, each with plain-language
+> "raises/lowers the risk score" factors. SHAP shows association, not causes."
 
 ---
 

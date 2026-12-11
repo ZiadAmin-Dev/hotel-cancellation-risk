@@ -305,30 +305,47 @@ parking 4 → 1. Removing the 242 Non Refund rows from the 2,000-row sample push
 **Comparison with Phase 3 and domain knowledge.** Lead time (9.60% → 67.65% cancellation), special
 requests (47.77% at zero vs 5.00% at five), parking, ADR, customer type and market segment all agree with
 the EDA and with booking-time intuition. `previous_cancellations` ranks only 8th despite its 91.68% raw
-rate, most likely because correlated signals share credit; a lower rank does not prove unimportance.
-`deposit_type` ranks first only because Non Refund is 99.45% canceled in this dataset — a **dataset quirk,
-not a business rule**. The app must warn staff about it, and the ranking must not be read as a causal order.
+rate, most likely because correlated features share credit — and on the deduplicated sample it falls to
+13th, a caveat about attribution rather than evidence that history is unimportant. `deposit_type` ranks
+first only because Non Refund is 99.45% canceled in this dataset — a **dataset quirk, not a business rule**.
+The app must warn staff about it. **SHAP describes what the model uses — association in these data, not
+causes of cancellation**; the ranking is not a causal ordering and does not transfer automatically.
 
 **Four deterministic local explanations.**
 
 | Case | Row | Actual | Risk score | Lead time | Deposit |
 |---|---|---|---|---|---|
-| High-risk, correct | 74013 | 1 | 1.0000 | 314 | Non Refund |
+| Typical high-risk, No Deposit | 75689 | 1 | 1.0000 | 312 | No Deposit |
 | Short-lead missed cancellation | 467 | 1 | 0.1782 | 6 | No Deposit |
 | Non Refund (data quirk) | 75144 | 1 | 1.0000 | 292 | Non Refund |
 | Typical low-risk, correct | 43736 | 0 | 0.0844 | 42 | No Deposit |
 
-Waterfall figures are `07_local_1_high_risk.png`, `07_local_2_short_lead.png`, `07_local_3_Non.png`,
-`07_local_4_typical.png`. The missed short-lead cancellation scores only 0.1782 despite being canceled —
-the mechanism behind the 63.5% FN rate in the 0-7 day segment. The low-risk case at 0.0844 is the app's
-"low risk" example. Two cases share Non Refund because the deterministic "highest-score true positive"
-rule selected another Non Refund booking.
+Waterfall figures: `07_local_1_typical.png`, `07_local_2_short_lead.png`, `07_local_3_Non.png`,
+`07_local_4_typical.png`. The high-risk case was deliberately reselected among **No Deposit** bookings so
+the three non-quirk examples cover a typical high-risk booking, a missed cancellation and a low-risk
+booking; row 74013 was dropped because it duplicated the Non Refund quirk example. The missed short-lead
+cancellation scores only 0.1782 despite being canceled — the mechanism behind the 63.5% FN rate in the
+0-7 day segment; the low-risk case at 0.0844 is the app's "low risk" example.
 
-**Bias and limitations.** Features such as `hotel`, `market_segment` and `customer_type` describe booking
-context and could encode uneven treatment; `country` is excluded (Decision #27), but fairness must still
-be reviewed before operational use. Correlated features share SHAP credit; the beeswarm shows categoricals
-as arbitrary integer codes; the scores are shifted risk scores, not probabilities; and the deduplicated
-ranking reorders the top features. Explanations describe this model on these data, not general causes.
+Plain-language attributions — top three factors **raising** and **lowering the risk score** in each case,
+described as associations with no percentages and no causal claims:
+
+- **High-risk (row 75689):** raises — previous cancellations; a prior-cancellation indicator; a long lead
+  time. Lowers — customer type; the No Deposit deposit type; arrival date year.
+- **Short-lead miss (row 467):** raises — market segment; customer type; no parking request. Lowers — a
+  short lead time; the No Deposit deposit type; special requests.
+- **Non Refund quirk (row 75144):** raises — the Non Refund deposit type; previous cancellations; a
+  prior-cancellation indicator. Lowers — customer type; a low daily rate; arrival date year.
+- **Low-risk (row 43736):** raises — a short stay; no parking request; meal. Lowers — customer type; the
+  No Deposit deposit type; special requests.
+
+**Bias and limitations.** `hotel` and `market_segment` can act as proxies for guest or channel
+characteristics and must not be used to discriminate. `country` is excluded (Decision #27). The data cover
+only two Portuguese hotels with arrivals from 2015 to 2017, so generalisation to other properties,
+countries or periods is unproven. Non Refund is a dataset artefact the app must flag. Correlated features
+share SHAP credit; the beeswarm shows categoricals as arbitrary integer codes; scores are shifted risk
+scores, not probabilities; and the deduplicated ranking reorders the top features. Explanations describe
+this model on these data, not causes of cancellation.
 
 ## 10. Application & Deployment
 _To be completed in Phase 8._
