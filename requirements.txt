@@ -1,12 +1,13 @@
-# TODO: Pin package versions after the environment is created and tested.
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-xgboost
-shap
-statsmodels
-joblib
-streamlit
-jupyter
+# Exact versions used in this project (verified 2026-12-11 in .venv).
+# Keep this file for the full analysis/notebook environment.
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+seaborn==0.13.2
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+statsmodels==0.15.0
+joblib==1.6.0
+streamlit==1.68.0
+jupyter==1.1.1

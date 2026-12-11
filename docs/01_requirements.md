@@ -84,16 +84,25 @@ This checklist tracks the course project requirements (8 phases). Tick items onl
 - [x] Plain-language explanation of the key factors; compare with domain knowledge; note bias and limitations.
 
 ## Phase 08 — Application & Deployment (Streamlit)
-- [ ] Save and reload the complete fitted pipeline (preprocessing + model) with joblib, plus a metadata JSON (features, version, metrics, threshold).
-- [ ] Build a Streamlit interface that matches the use case: a booking form for reservations staff.
-- [ ] Validate required fields, types, ranges, missing entries and unknown categories. Show friendly errors, never crash.
-- [ ] Use exactly the same feature schema as the trained pipeline.
-- [ ] Show a clear risk score/label and its SHAP explanation for that booking.
-- [ ] Label the output "risk score" unless calibration is justified.
-- [ ] Deploy online (Streamlit Community Cloud) or give reproducible local launch instructions.
+> Status 2026-12-11: **complete.** Tracked `models/hotel_cancel_pipeline.joblib` (2 MB) + `metadata.json`;
+> raw-field Streamlit form with chained validation, typical training-derived defaults, risk score (never a
+> probability), grouped plain-language SHAP factors plus a technical expander, and explicit Non Refund,
+> short-lead and extrapolation warnings. Eight `AppTest` checks pass. Local launch guide in README and
+> report §13; Community Cloud steps documented but **not executed** (`docs/deployment.md`).
+- [x] Save and reload the complete fitted pipeline (preprocessing + model) with joblib, plus a metadata JSON (features, version, metrics, threshold).
+- [x] Build a Streamlit interface that matches the use case: a booking form for reservations staff.
+- [x] Validate required fields, types, ranges, missing entries and unknown categories. Show friendly errors, never crash.
+- [x] Use exactly the same feature schema as the trained pipeline.
+- [x] Show a clear risk score/label and its SHAP explanation for that booking.
+- [x] Label the output "risk score" unless calibration is justified.
+- [x] Deploy online (Streamlit Community Cloud) or give reproducible local launch instructions — local launch guide provided; online deployment deliberately not executed.
 
 ## Final submission
-- [ ] Organized source code, dataset provenance, and an environment/dependency file.
-- [ ] Written workflow: objectives, EDA findings, cleaning and feature choices.
-- [ ] Baseline/tuned comparison, error analysis, reliability and XAI findings.
-- [ ] Saved model, working app, deployment link or launch guide, and a short demo.
+> Status 2026-12-11: complete. Source in `src/`, `app/`, `scripts/`, `tests/`; provenance/license in
+> `data/README.md` and report §2; pinned `requirements.txt` + lighter `requirements-app.txt`. Report
+> §1-§13 filled, no placeholders. No hosted demo: a reproducible local launch guide is provided instead,
+> per the team's decision not to deploy.
+- [x] Organized source code, dataset provenance, and an environment/dependency file.
+- [x] Written workflow: objectives, EDA findings, cleaning and feature choices.
+- [x] Baseline/tuned comparison, error analysis, reliability and XAI findings.
+- [x] Saved model, working app, deployment link or launch guide, and a short demo — local launch guide and built-in form demo; no online deployment by decision.

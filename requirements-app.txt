@@ -1,0 +1,10 @@
+# Lighter deployment set for the Streamlit app only.
+# No jupyter and no statsmodels; the app needs only the saved artifact and these packages.
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+scikit-learn==1.9.1
+xgboost==3.4.1
+shap==0.54.1
+joblib==1.6.0
+streamlit==1.68.0

@@ -15,6 +15,19 @@ import pandas as pd
 import xgboost as xgb
 from shap import TreeExplainer
 
+# The five date columns are one business concept ("arrival date / season") for
+# staff-facing explanations; their individual SHAP values remain available.
+DATE_FEATURES = [
+    "arrival_date_year", "arrival_date_month", "arrival_date_week_number",
+    "arrival_date_day_of_month", "arrival_weekday",
+]
+CATEGORICAL_LABELS = {
+    "hotel": "hotel", "arrival_date_month": "arrival month", "meal": "meal",
+    "market_segment": "market segment", "reserved_room_type": "reserved room type",
+    "deposit_type": "deposit type", "customer_type": "customer type",
+    "arrival_weekday": "arrival weekday",
+}
+
 
 def one_hot_to_original_map(preprocessor, original_cols: list[str]) -> list[str]:
     """One entry per encoded column: the original booking feature it came from.
@@ -84,6 +97,63 @@ def explain_rows(pipeline, X: pd.DataFrame, original_feature_cols: list[str]) ->
         "max_reconstruction_error": error,
         "explainer": explainer,
     }
+
+
+def group_shap_values(values, feature_cols: list[str]) -> tuple[list[str], np.ndarray]:
+    """Sum the five date features into one staff-facing factor.
+
+    Returns (group_names, grouped_values); the original per-feature values are
+    never discarded, so the app can show them in a technical expander.
+    """
+    position = {col: i for i, col in enumerate(feature_cols)}
+    matrix = np.atleast_2d(np.asarray(values))
+    groups = [("arrival date / season", DATE_FEATURES)]
+    groups += [(col, [col]) for col in feature_cols if col not in DATE_FEATURES]
+    grouped = np.column_stack([
+        matrix[:, [position[col] for col in members]].sum(axis=1)
+        for _, members in groups
+    ])
+    return [name for name, _ in groups], grouped
+
+
+def phrase_for_group(name: str, row: pd.Series, train_medians: dict | None = None) -> str:
+    """Plain-language phrase for a grouped factor, including its actual value."""
+    if name == "arrival date / season":
+        return "arrival date / season: %s %d, %d" % (
+            row["arrival_date_month"], row["arrival_date_day_of_month"], row["arrival_date_year"],
+        )
+    return plain_phrase(name, row[name], train_medians)
+
+
+def plain_phrase(feature: str, value, train_medians: dict | None = None) -> str:
+    """Short, non-causal wording for a feature value, shared by notebook and app."""
+    if feature in CATEGORICAL_LABELS:
+        return "%s: %s" % (CATEGORICAL_LABELS[feature], value)
+    if feature == "lead_time":
+        return "a long lead time" if value > train_medians["lead_time"] else "a short lead time"
+    if feature == "adr":
+        return "a high daily rate" if value > train_medians["adr"] else "a low daily rate"
+    if feature == "total_of_special_requests":
+        return "special requests" if value > 0 else "no special requests"
+    if feature == "required_car_parking_spaces":
+        return "a parking request" if value > 0 else "no parking request"
+    if feature == "previous_cancellations":
+        return "previous cancellations" if value > 0 else "no previous cancellations"
+    if feature == "has_previous_cancellation":
+        return "a prior-cancellation indicator" if value == 1 else "no prior-cancellation indicator"
+    if feature == "is_repeated_guest":
+        return "a repeated guest" if value == 1 else "not a repeated guest"
+    if feature == "total_nights":
+        return "a long stay" if value > train_medians["total_nights"] else "a short stay"
+    if feature == "total_guests":
+        return "more guests" if value > train_medians["total_guests"] else "fewer guests"
+    if feature == "days_in_waiting_list":
+        return "time on the waiting list" if value > 0 else "no waiting-list time"
+    if feature == "has_agent":
+        return "a travel agent" if value == 1 else "no travel agent"
+    if feature == "has_company":
+        return "a company booking" if value == 1 else "no company"
+    return feature.replace("_", " ")
 
 
 def mean_abs_ranking(result: dict, original_feature_cols: list[str]) -> pd.DataFrame:

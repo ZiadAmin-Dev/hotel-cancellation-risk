@@ -348,13 +348,95 @@ scores, not probabilities; and the deduplicated ranking reorders the top feature
 this model on these data, not causes of cancellation.
 
 ## 10. Application & Deployment
-_To be completed in Phase 8._
+**Artifacts (tracked in git):** `models/hotel_cancel_pipeline.joblib` (2.00 MB — preprocessing + locked
+XGBoost) and `models/metadata.json` (5.5 KB). Metadata records the 24 features, fitted categorical
+categories, training min/max/median, mode defaults, the fixed threshold 0.5, and the three honest F1 numbers
+with their labels. The reloaded artifact reproduces Phase 6 exactly (confusion matrix
+`[13128, 1874, 1680, 7160]`, F1 0.8012) and the four example scores match Phase 7.
+
+**App (`app/streamlit_app.py`).** Staff enter **raw booking fields** — booking and arrival dates, lead time,
+night and guest counts, ADR, history, deposit type, etc. The app derives `total_nights`, `total_guests`,
+`has_previous_cancellation`, `arrival_weekday` and the date parts with `src/features.py`, replicating the
+dataset's own week-number convention (`%U` + 1 for 2015-2016, plain `%U` from 2017) — verified on 2,000
+real rows, then on all 119,208. Defaults are the training mode/median, so the first screen is a typical
+booking (`Online TA`, `Transient`, `No Deposit`). The date convention is logged in Decision #47.
+
+**Validation and warnings.** Required fields and unknown categories get friendly messages; zero total guests
+and negative ADR are rejected; zero nights, out-of-training-range numerics and inconsistent date/lead-time
+combinations warn rather than crash. Non Refund (dataset quirk) and short-lead bookings carry explicit
+warnings, and an arrival year outside 2015-2017 shows an extrapolation warning. A fixed notice states that
+this is decision-support only and no personal data is entered or stored.
+
+**Output and explanation.** A **risk score** and higher/lower label at threshold 0.5 — never a probability —
+plus plain-language factors from `src/explain.py`: categorical values are shown (`market segment: Online TA`),
+and the five date columns are summed into one `arrival date / season` factor. All 24 per-feature SHAP values
+remain available in a collapsed Technical details expander. `?arrival_year=2026` previews the future-year
+warning.
+
+**Tests and launch.** `tests/test_app.py` runs eight built-in `AppTest` checks (all passing), with no extra
+test library. Launch locally with `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`.
+Dependencies are pinned in `requirements.txt`; `requirements-app.txt` omits Jupyter and statsmodels.
+
+**Deployment: not executed.** `docs/deployment.md` documents Streamlit Community Cloud steps, including a
+private GitHub repo, and lists the actions the team must perform themselves. No credentials or deployment
+command were used by the automation.
 
 ## 11. Limitations & Ethics
-_To be completed in Phase 8 (and refined after evaluation/XAI)._
+**Decision-support only.** The prototype never cancels, rejects or penalises a booking automatically;
+staff make the final decision. No personal data is entered or stored by the app.
+
+**Performance caveat.** The random-split test F1 (0.8012) is **optimistic, inflated by duplicate
+bookings**. Report the deduplicated test F1 (0.6348) and grouped CV F1 (0.7522) alongside it; realistic
+performance on new bookings lies between 0.6348 and 0.7522 (Decisions #41/#43).
+
+**Arrival-year extrapolation.** The model was trained on 2015-2017 arrivals only, and `arrival_date_year`
+is a model input. A 2026 booking is therefore outside the training range. The app shows a visible warning
+that such a score is an extrapolation and that unseen years behave like the latest year seen (2017). A
+sensitivity check on five fixed bookings (`reports/year_sensitivity.csv`) varied only the year across
+2015/2016/2017: the risk score changed by **0.0582 on average** and at most **0.1866** (0.3496 / 0.1630 /
+0.2059 for one booking). The 2026 score equalled the 2017 score for all five bookings. This is a limitation,
+not a reason to change the locked model; validating 2026 would require recent labelled data.
+
+**Bias and coverage.** `hotel` and `market_segment` can act as proxies for guest or channel characteristics
+and must not be used to discriminate; `country` is excluded (Decision #27). Results come from two
+Portuguese hotels with 2015-2017 arrivals and may not transfer to other properties, countries or periods.
+Non Refund is a dataset artefact, not a business rule; the app warns about it and about short-lead bookings.
+
+**Risk-score wording.** Scores are not probabilities: `scale_pos_weight=1.7` shifts the margin, calibration
+gaps reach 9.7 pp and Brier is 0.1063. SHAP explains associations the model uses, not causes of cancellation.
 
 ## 12. Conclusion
-_To be completed in Phase 8._
+The project delivers a reproducible end-to-end pipeline: leakage-safe booking-time features (V7, 24 inputs),
+a documented split, a fair comparison of four algorithms, an honest evaluation, SHAP explanations and a
+working Streamlit prototype.
+
+XGBoost was selected because, under the duplicate-robust check the project commissioned, it was
+statistically tied with Random Forest (0.7522 vs 0.7536 grouped F1) while being far smaller (25,545 leaves
+versus 2.64 million) and cheaper to explain and serve. The headline random-split test F1 of 0.8012 is
+**not** the expected real-world performance: with duplicates grouped the estimate is 0.7522 and on the
+deduplicated test subset it is 0.6348. Realistic performance on unseen bookings lies between those two.
+
+The main operational findings are that Non Refund is a near-deterministic dataset artefact rather than a
+rule, short-lead (0-7 day) cancellations are the model's weakest segment, calibration is poor enough that
+outputs must be called risk scores, and 2015-2017 training data cannot validate a 2026 booking. These are
+reported openly in the app and in `docs/defense_notes.md`; the model was never changed to hide them. The
+deliverable supports reservations staff — it does not make decisions for them.
 
 ## 13. How to Reproduce
-_To be completed in Phase 8._
+1. **Environment.** Python 3.11+; create `.venv` and `pip install -r requirements.txt` (exact versions are
+   pinned). For the app only, `pip install -r requirements-app.txt` is sufficient.
+2. **Data.** Download `hotel_bookings.csv` as described in `data/README.md` and place it in `data/raw/`
+   (never modify it). `data/processed/hotel_bookings_clean.csv` and `split_indices.csv` are git-ignored and
+   regenerated by notebooks 01-04; the saved seed is 42.
+3. **Analysis notebooks**, top to bottom: `01_problem_and_data_understanding.ipynb`,
+   `02_data_cleaning.ipynb`, `03_eda.ipynb`, `04_preprocessing_and_features.ipynb`, `05_modeling.ipynb`,
+   `06_evaluation.ipynb`, `07_explainability.ipynb`. Model selection and tuning use training rows only.
+4. **Artifact (optional rebuild).** `.venv\Scripts\python.exe scripts\build_artifacts.py` refits the locked
+   configuration, writes `models/hotel_cancel_pipeline.joblib` + `models/metadata.json`, and verifies the
+   reloaded model reproduces Phase 6's confusion matrix. Arrival-year sensitivity:
+   `.venv\Scripts\python.exe scripts\year_sensitivity.py`.
+5. **App.** `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py` (the app needs only `models/`
+   and the pinned packages, not the dataset).
+6. **Checks.** `.venv\Scripts\python.exe tests\test_app.py` runs eight `AppTest` checks.
+7. **Deployment.** Follow `docs/deployment.md` for Streamlit Community Cloud; deployment is not performed
+   by the repository automation.

@@ -153,6 +153,30 @@ def add_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def arrival_date_parts(value) -> dict:
+    """Derive the raw arrival date columns from a date chosen in the app.
+
+    Verified on all 119,208 cleaned rows: `arrival_weekday` matches `strftime('%A')`
+    100%, and `arrival_date_week_number` matches `strftime('%U') + 1` for 2015-2016
+    but plain `strftime('%U')` for 2017. The dataset is inconsistent across years;
+    we replicate that convention, using the 2017 rule for any later year supplied by
+    the app. See Decision #47.
+    """
+    import datetime as _dt
+
+    if isinstance(value, str):
+        value = pd.to_datetime(value).date()
+    elif hasattr(value, "date") and not isinstance(value, _dt.date):
+        value = value.date()
+    year = int(value.year)
+    return {
+        "arrival_date_year": year,
+        "arrival_date_month": value.strftime("%B"),
+        "arrival_date_week_number": int(value.strftime("%U")) + (1 if year < 2017 else 0),
+        "arrival_date_day_of_month": int(value.day),
+    }
+
+
 def get_xy(df: pd.DataFrame, numeric_cols: list[str], categorical_cols: list[str]):
     """Return (X, y) for a given feature set, after asserting safety."""
     feature_cols = list(numeric_cols) + list(categorical_cols)
