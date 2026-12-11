@@ -58,5 +58,6 @@ must understand every step.
 - Notebooks: `notebooks/NN_name.ipynb`, run top to bottom without errors.
 - Figures: `reports/figures/NN_description.png`.
 - Model artifacts: `models/hotel_cancel_pipeline.joblib` + `models/metadata.json`.
+- `docs/study/` is human study material; agents do not need to read it at session start and must not edit it unless explicitly asked.
 - Code, comments and docs in English. When chatting with the team, reply in the language
   they write in.

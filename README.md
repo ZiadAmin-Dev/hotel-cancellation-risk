@@ -14,6 +14,7 @@ University ML project: predict hotel booking cancellations (`is_canceled`) from 
 - `AGENTS.md` — project rules for agents and humans (read first)
 - `docs/` — brief, requirements checklist, data dictionary, decisions, progress, final report, phase guide, defense notes, deployment guide
 - `docs/phases/` — `00_project_overview.md` plus `phase_01.md` … `phase_08.md` study notes
+- `docs/study/` — English study guide for a teammate learning the project from zero; start at `docs/study/00_START_HERE.md`
 - `data/raw/` — original dataset (never modified; download separately, see `data/README.md`)
 - `data/processed/` — locally generated cleaned data and split indices (git-ignored)
 - `notebooks/` — one notebook per phase, run in order
